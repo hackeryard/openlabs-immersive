@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useCallback, Suspense } from "react";
+import React, { Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import { useRuntimeStore } from "../store/useRuntimeStore";
@@ -10,8 +10,8 @@ import { GameHUD } from "@/components/game-hud/GameHUD";
 
 // Internal FPS meter component inside R3F canvas
 function FpsTracker() {
-  const frameCount = useRef(0);
-  const lastTime = useRef(performance.now());
+  const frameCount = React.useRef(0);
+  const lastTime = React.useRef(performance.now());
   const setFps = useRuntimeStore((s) => s.setFps);
 
   useFrame(() => {
@@ -29,43 +29,16 @@ function FpsTracker() {
 }
 
 export function ImmersiveRuntime() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const graphicsQuality = useRuntimeStore((s) => s.graphicsQuality);
   const setContextLost = useRuntimeStore((s) => s.setContextLost);
-  const activeInspection = useRuntimeStore((s) => s.activeInspection);
-  const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
-
-  // Request pointer lock when explicitly intended (clicking Resume or clicking the 3D canvas)
-  const handleLockPointer = useCallback(() => {
-    // Never lock if inspection modal is open
-    if (activeInspection) return;
-
-    if (containerRef.current) {
-      try {
-        containerRef.current.requestPointerLock();
-      } catch (err) {
-        console.warn("[Runtime] Could not engage pointer lock:", err);
-      }
-    }
-  }, [activeInspection]);
 
   return (
-    <div
-      ref={containerRef}
-      className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 select-none shadow-2xl"
-    >
-      {/* 2D HUD & Interactive Overlays */}
-      <GameHUD onLockPointer={handleLockPointer} />
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl">
+      {/* 2D HUD, Quality Controls, Reticle, and Modals */}
+      <GameHUD />
 
-      {/* 3D WebGL Canvas - clicking the canvas directly locks pointer if not inspecting */}
-      <div
-        className="h-full w-full"
-        onClick={() => {
-          if (!isPointerLocked && !activeInspection) {
-            handleLockPointer();
-          }
-        }}
-      >
+      {/* 3D WebGL Canvas with free-cursor Drag-to-Look */}
+      <div className="h-full w-full cursor-grab active:cursor-grabbing">
         <Canvas
           camera={{
             fov: 75,
@@ -107,7 +80,7 @@ export function ImmersiveRuntime() {
               {/* 12m x 10m Laboratory Greybox Environment */}
               <LaboratoryEnvironment />
 
-              {/* First-Person Controller */}
+              {/* First-Person Controller with Drag-to-Look and WASD */}
               <FirstPersonPlayer initialPosition={[0, 1.0, 3.2]} />
             </Physics>
 

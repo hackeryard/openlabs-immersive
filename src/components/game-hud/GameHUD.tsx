@@ -3,54 +3,38 @@
 import React, { useEffect } from "react";
 import { useRuntimeStore, GraphicsQuality } from "@/features/runtime/store/useRuntimeStore";
 import {
-  MousePointer,
-  Play,
   CheckCircle2,
   X,
   Sliders,
   ShieldAlert,
-  Unlock,
-  PackageCheck
+  PackageCheck,
+  MousePointer2,
+  Move
 } from "lucide-react";
 
-interface GameHUDProps {
-  onLockPointer: () => void;
-}
-
-export function GameHUD({ onLockPointer }: GameHUDProps) {
-  const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
-  const isPaused = useRuntimeStore((s) => s.isPaused);
+export function GameHUD() {
   const targetedObject = useRuntimeStore((s) => s.targetedObject);
   const activeInspection = useRuntimeStore((s) => s.activeInspection);
   const closeInspection = useRuntimeStore((s) => s.closeInspection);
-  const unlockCursor = useRuntimeStore((s) => s.unlockCursor);
+  const openInspection = useRuntimeStore((s) => s.openInspection);
+  const isDraggingLook = useRuntimeStore((s) => s.isDraggingLook);
   const graphicsQuality = useRuntimeStore((s) => s.graphicsQuality);
   const setGraphicsQuality = useRuntimeStore((s) => s.setGraphicsQuality);
   const isContextLost = useRuntimeStore((s) => s.isContextLost);
   const fps = useRuntimeStore((s) => s.fps);
 
-  // Esc key and pointerlockchange listener
+  // Keyboard shortcut listener (Esc to close inspection modal)
   useEffect(() => {
-    const handlePointerLockChange = () => {
-      const isLocked = document.pointerLockElement !== null;
-      useRuntimeStore.getState().setPointerLocked(isLocked);
-    };
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (useRuntimeStore.getState().activeInspection) {
           useRuntimeStore.getState().closeInspection();
-        } else {
-          useRuntimeStore.getState().unlockCursor();
         }
       }
     };
 
-    document.addEventListener("pointerlockchange", handlePointerLockChange);
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
-      document.removeEventListener("pointerlockchange", handlePointerLockChange);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
@@ -58,9 +42,9 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-hidden">
       {/* =========================================================================
-          TOP HUD BAR (Always interactive for Quality & Cursor controls)
+          TOP HUD BAR (Always interactive for Quality settings)
           ========================================================================= */}
-      <div className="flex items-center justify-between p-4 z-40">
+      <div className="flex items-center justify-between p-4 z-30">
         <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs font-mono text-slate-300 shadow-md">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span>FPS: {fps}</span>
@@ -68,12 +52,8 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span className="uppercase text-sky-400 font-semibold">{graphicsQuality}</span>
         </div>
 
-        {/* Action Controls & Graphics Quality Switcher */}
-        <div
-          className="pointer-events-auto flex items-center gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Graphics Quality Toggle */}
+        {/* Graphics Quality Switcher */}
+        <div className="pointer-events-auto flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-1 backdrop-blur text-xs shadow-md">
             <span className="px-2 text-slate-400 flex items-center gap-1">
               <Sliders className="h-3 w-3 text-slate-400" />
@@ -82,10 +62,7 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
             {(["low", "medium", "high"] as GraphicsQuality[]).map((q) => (
               <button
                 key={q}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setGraphicsQuality(q);
-                }}
+                onClick={() => setGraphicsQuality(q)}
                 className={`rounded-lg px-2.5 py-1 uppercase font-medium transition ${
                   graphicsQuality === q
                     ? "bg-sky-500 font-semibold text-slate-950 shadow"
@@ -96,32 +73,6 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
               </button>
             ))}
           </div>
-
-          {/* Explicit Free Cursor / Pause Button */}
-          {isPointerLocked ? (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                unlockCursor();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 backdrop-blur transition hover:bg-amber-500/20"
-              title="Release cursor to interact with browser and settings [Esc]"
-            >
-              <Unlock className="h-3.5 w-3.5" />
-              <span>Free Cursor [Esc]</span>
-            </button>
-          ) : (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onLockPointer();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow transition hover:bg-sky-400"
-            >
-              <Play className="h-3.5 w-3.5 fill-slate-950" />
-              <span>Resume [Click]</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -129,11 +80,13 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           CENTER RETICLE & INTERACTION PROMPT
           ========================================================================= */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-        {/* Center Crosshair Dot / Ring */}
+        {/* Center Crosshair Indicator */}
         <div
           className={`relative transition-all duration-200 ${
             targetedObject
               ? "h-5 w-5 rounded-full border-2 border-emerald-400 bg-emerald-400/25 scale-125 shadow-lg shadow-emerald-500/30"
+              : isDraggingLook
+              ? "h-2 w-2 rounded-full bg-sky-400/80 scale-90"
               : "h-2 w-2 rounded-full bg-white/70 shadow-sm"
           }`}
         >
@@ -144,32 +97,33 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
 
         {/* Prompt Card Floating Directly Under Crosshair */}
         {targetedObject && !activeInspection && (
-          <div className="absolute top-[56%] flex flex-col items-center animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md">
+          <div className="absolute top-[56%] flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 pointer-events-auto">
+            <button
+              onClick={() => openInspection(targetedObject)}
+              className="flex items-center gap-3 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+            >
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
                 E
               </span>
-              <div className="text-left">
-                <p className="text-xs font-semibold text-white">
-                  {targetedObject.actionPrompt || "Inspect Station"}
+              <div>
+                <p className="text-xs font-semibold text-white flex items-center gap-1.5">
+                  <span>{targetedObject.actionPrompt || "Inspect Station"}</span>
+                  <span className="text-[10px] text-emerald-400 font-normal">(Click or press E)</span>
                 </p>
                 <p className="text-[11px] text-slate-400">
                   <span className="text-emerald-400 font-medium">{targetedObject.name}</span> • {targetedObject.distance}m
                 </p>
               </div>
-            </div>
+            </button>
           </div>
         )}
       </div>
 
       {/* =========================================================================
-          STATION INSPECTION MODAL (Opens on 'E')
+          STATION INSPECTION MODAL (Opens on 'E' or Click)
           ========================================================================= */}
       {activeInspection && (
-        <div
-          className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-150"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
           <div className="relative w-full max-w-lg rounded-2xl border border-sky-500/40 bg-slate-900/95 p-6 shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-slate-800 pb-4">
@@ -183,10 +137,7 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 </h3>
               </div>
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeInspection();
-                }}
+                onClick={() => closeInspection()}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
               >
                 <X className="h-5 w-5" />
@@ -223,62 +174,18 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
             {/* Modal Actions */}
             <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-800 pt-4">
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeInspection();
-                }}
+                onClick={() => closeInspection()}
                 className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition"
               >
                 Close [Esc]
               </button>
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeInspection();
-                  onLockPointer();
-                }}
+                onClick={() => closeInspection()}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition shadow"
               >
-                <Play className="h-3.5 w-3.5 fill-slate-950" />
-                <span>Return to Laboratory</span>
+                <span>Continue Exploration</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          PAUSE BANNER (Floating Card when Cursor is Free)
-          ========================================================================= */}
-      {!isPointerLocked && !activeInspection && !isContextLost && (
-        <div
-          className="pointer-events-auto absolute inset-x-0 bottom-16 flex justify-center p-4 z-30"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl border border-sky-500/30 bg-slate-900/90 px-6 py-4 shadow-2xl backdrop-blur-md text-center sm:text-left">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex-shrink-0">
-              <MousePointer className="h-5 w-5" />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-white">
-                Laboratory Paused — Cursor Free
-              </p>
-              <p className="text-xs text-slate-400">
-                You can change graphics quality, navigate external links, or resume exploring.
-              </p>
-            </div>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onLockPointer();
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400 flex-shrink-0"
-            >
-              <Play className="h-3.5 w-3.5 fill-slate-950" />
-              <span>Resume Simulation</span>
-            </button>
           </div>
         </div>
       )}
@@ -287,16 +194,20 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           BOTTOM CONTROLS PILL
           ========================================================================= */}
       <div className="flex justify-center p-4 z-20">
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-800/80 bg-slate-950/80 px-5 py-2 text-xs text-slate-400 backdrop-blur shadow-lg">
-          <span><strong className="text-white">WASD</strong> Move</span>
+        <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-800/80 bg-slate-950/85 px-5 py-2 text-xs text-slate-400 backdrop-blur shadow-lg">
+          <span className="flex items-center gap-1.5">
+            <MousePointer2 className="h-3.5 w-3.5 text-sky-400" />
+            <span><strong className="text-white">Drag Left/Right Click</strong> Look</span>
+          </span>
           <span>•</span>
-          <span><strong className="text-white">Mouse</strong> Look</span>
+          <span className="flex items-center gap-1.5">
+            <Move className="h-3.5 w-3.5 text-sky-400" />
+            <span><strong className="text-white">WASD</strong> Move</span>
+          </span>
           <span>•</span>
           <span><strong className="text-white">Shift</strong> Sprint</span>
           <span>•</span>
-          <span><strong className="text-white">E</strong> Inspect Station</span>
-          <span>•</span>
-          <span><strong className="text-white">Esc</strong> Free Cursor</span>
+          <span><strong className="text-white">E or Click</strong> Inspect Station</span>
         </div>
       </div>
 

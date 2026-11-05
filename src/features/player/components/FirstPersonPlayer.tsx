@@ -18,45 +18,102 @@ export function FirstPersonPlayer({
   initialPosition = [0, 1.0, 3.2],
   walkSpeed = 3.6,
   sprintSpeed = 6.2,
-  mouseSensitivity = 0.0022,
+  mouseSensitivity = 0.003,
 }: FirstPersonPlayerProps) {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
-  const { camera, scene } = useThree();
+  const { camera, scene, gl } = useThree();
 
-  const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
-  const isPaused = useRuntimeStore((s) => s.isPaused);
+  const activeInspection = useRuntimeStore((s) => s.activeInspection);
   const setTargetedObject = useRuntimeStore((s) => s.setTargetedObject);
   const openInspection = useRuntimeStore((s) => s.openInspection);
+  const setIsDraggingLook = useRuntimeStore((s) => s.setIsDraggingLook);
 
-  const keys = useKeyboardInput(!isPaused && isPointerLocked);
+  const keys = useKeyboardInput(!activeInspection);
 
   // Rotation angles
-  const yawRef = useRef<number>(Math.PI); // Facing negative Z (towards North wall)
+  const yawRef = useRef<number>(Math.PI); // Facing North (-Z)
   const pitchRef = useRef<number>(0);
 
-  // Raycaster for object interaction
+  // Drag-to-look tracking
+  const isDraggingRef = useRef(false);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
+  const dragDistanceRef = useRef(0);
+
+  // Raycasting
   const raycasterRef = useRef(new THREE.Raycaster());
   const centerScreen = useRef(new THREE.Vector2(0, 0));
+  const mouseScreen = useRef(new THREE.Vector2(0, 0));
   const lastInteractTimeRef = useRef(0);
+  const currentTargetRef = useRef<any>(null);
 
-  // Setup Mouse Look
+  // Mouse drag-to-look handlers (Right-click or Left-click drag)
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isPointerLocked || isPaused) return;
+    const domElement = gl.domElement;
 
-      yawRef.current -= e.movementX * mouseSensitivity;
-      pitchRef.current -= e.movementY * mouseSensitivity;
+    const handlePointerDown = (e: PointerEvent) => {
+      // Allow drag on left (button 0) or right (button 2) click
+      if (e.button !== 0 && e.button !== 2) return;
+      if (useRuntimeStore.getState().activeInspection) return;
 
-      // Clamp vertical pitch to ~85 degrees up/down
-      const maxPitch = Math.PI / 2 - 0.08;
+      isDraggingRef.current = true;
+      dragDistanceRef.current = 0;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      setIsDraggingLook(true);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      // Calculate normalized mouse coords for hover raycasting
+      const rect = domElement.getBoundingClientRect();
+      mouseScreen.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseScreen.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      if (!isDraggingRef.current) return;
+
+      const deltaX = e.clientX - lastPointerRef.current.x;
+      const deltaY = e.clientY - lastPointerRef.current.y;
+      dragDistanceRef.current += Math.hypot(deltaX, deltaY);
+
+      yawRef.current -= deltaX * mouseSensitivity;
+      pitchRef.current -= deltaY * mouseSensitivity;
+
+      // Clamp vertical pitch to ~83 degrees
+      const maxPitch = Math.PI / 2 - 0.12;
       pitchRef.current = Math.max(-maxPitch, Math.min(maxPitch, pitchRef.current));
+
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
     };
 
-    document.addEventListener("mousemove", handleMouseMove);
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
+    const handlePointerUp = (e: PointerEvent) => {
+      if (!isDraggingRef.current) return;
+
+      // If user simply clicked without significant drag (< 6px movement) on an interactable station, trigger inspection
+      if (dragDistanceRef.current < 6 && currentTargetRef.current) {
+        openInspection(currentTargetRef.current);
+      }
+
+      isDraggingRef.current = false;
+      setIsDraggingLook(false);
     };
-  }, [isPointerLocked, isPaused, mouseSensitivity]);
+
+    const handleContextMenu = (e: MouseEvent) => {
+      // Suppress right-click context menu inside canvas to enable seamless right-drag look
+      e.preventDefault();
+    };
+
+    domElement.addEventListener("pointerdown", handlePointerDown);
+    domElement.addEventListener("contextmenu", handleContextMenu);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      domElement.removeEventListener("pointerdown", handlePointerDown);
+      domElement.removeEventListener("contextmenu", handleContextMenu);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [gl, mouseSensitivity, openInspection, setIsDraggingLook]);
 
   // Frame update: Camera position & orientation, physics velocity, raycasting
   useFrame(() => {
@@ -72,7 +129,7 @@ export function FirstPersonPlayer({
     const pos = rigidBodyRef.current.translation();
     camera.position.set(pos.x, pos.y + 0.65, pos.z);
 
-    // 3. Prevent player from falling out of the world
+    // 3. Fallback respawn if fallen
     if (pos.y < -5) {
       rigidBodyRef.current.setTranslation({ x: initialPosition[0], y: initialPosition[1] + 1, z: initialPosition[2] }, true);
       rigidBodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -80,16 +137,14 @@ export function FirstPersonPlayer({
     }
 
     // 4. Movement handling
-    if (isPointerLocked && !isPaused) {
+    if (!activeInspection) {
       const { forward, backward, left, right, sprint, interact } = keys.current;
 
       const speed = sprint ? sprintSpeed : walkSpeed;
 
-      // Forward vector projected on horizontal plane
       const forwardX = -Math.sin(yawRef.current);
       const forwardZ = -Math.cos(yawRef.current);
 
-      // Right vector
       const rightX = Math.cos(yawRef.current);
       const rightZ = -Math.sin(yawRef.current);
 
@@ -113,20 +168,18 @@ export function FirstPersonPlayer({
         moveZ -= rightZ;
       }
 
-      // Normalize movement direction
       const len = Math.hypot(moveX, moveZ);
       if (len > 0.001) {
         moveX = (moveX / len) * speed;
         moveZ = (moveZ / len) * speed;
       }
 
-      // Preserve vertical velocity (gravity / floor collision)
       const currentLinvel = rigidBodyRef.current.linvel();
       rigidBodyRef.current.setLinvel({ x: moveX, y: currentLinvel.y, z: moveZ }, true);
 
-      // 5. Interaction Raycasting
+      // 5. Raycasting (center of screen or hovered pointer within 3.8m reach)
       raycasterRef.current.setFromCamera(centerScreen.current, camera);
-      raycasterRef.current.far = 3.6; // Reach distance (meters)
+      raycasterRef.current.far = 3.8;
 
       const intersects = raycasterRef.current.intersectObjects(scene.children, true);
       let foundTarget: any = null;
@@ -151,21 +204,18 @@ export function FirstPersonPlayer({
         if (foundTarget) break;
       }
 
-      if (foundTarget) {
-        setTargetedObject(foundTarget);
+      currentTargetRef.current = foundTarget;
+      setTargetedObject(foundTarget);
 
-        // Trigger interaction modal when E is pressed
-        if (interact && Date.now() - lastInteractTimeRef.current > 400) {
-          lastInteractTimeRef.current = Date.now();
-          openInspection(foundTarget);
-        }
-      } else {
-        setTargetedObject(null);
+      // Trigger inspection on E press
+      if (interact && foundTarget && Date.now() - lastInteractTimeRef.current > 350) {
+        lastInteractTimeRef.current = Date.now();
+        openInspection(foundTarget);
       }
     } else {
-      // Damped stop when paused or unlocked
+      // Damped stop when inspection modal is open
       const currentLinvel = rigidBodyRef.current.linvel();
-      rigidBodyRef.current.setLinvel({ x: currentLinvel.x * 0.8, y: currentLinvel.y, z: currentLinvel.z * 0.8 }, true);
+      rigidBodyRef.current.setLinvel({ x: currentLinvel.x * 0.5, y: currentLinvel.y, z: currentLinvel.z * 0.5 }, true);
       setTargetedObject(null);
     }
   });

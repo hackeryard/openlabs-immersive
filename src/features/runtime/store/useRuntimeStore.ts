@@ -13,8 +13,7 @@ export interface TargetedObjectInfo {
 }
 
 interface RuntimeState {
-  isPointerLocked: boolean;
-  isPaused: boolean;
+  isDraggingLook: boolean;
   graphicsQuality: GraphicsQuality;
   isContextLost: boolean;
   targetedObject: TargetedObjectInfo | null;
@@ -22,47 +21,28 @@ interface RuntimeState {
   fps: number;
   
   // Actions
-  setPointerLocked: (locked: boolean) => void;
-  setPaused: (paused: boolean) => void;
+  setIsDraggingLook: (dragging: boolean) => void;
   setGraphicsQuality: (quality: GraphicsQuality) => void;
   setContextLost: (lost: boolean) => void;
   setTargetedObject: (target: TargetedObjectInfo | null) => void;
   openInspection: (target: TargetedObjectInfo) => void;
   closeInspection: () => void;
-  unlockCursor: () => void;
   setFps: (fps: number) => void;
 }
 
-export const useRuntimeStore = create<RuntimeState>((set, get) => ({
-  isPointerLocked: false,
-  isPaused: true,
+export const useRuntimeStore = create<RuntimeState>((set) => ({
+  isDraggingLook: false,
   graphicsQuality: "medium",
   isContextLost: false,
   targetedObject: null,
   activeInspection: null,
   fps: 60,
 
-  setPointerLocked: (locked) => set({ isPointerLocked: locked, isPaused: !locked }),
-  setPaused: (paused) => set({ isPaused: paused }),
+  setIsDraggingLook: (dragging) => set({ isDraggingLook: dragging }),
   setGraphicsQuality: (quality) => set({ graphicsQuality: quality }),
   setContextLost: (lost) => set({ isContextLost: lost }),
   setTargetedObject: (target) => set({ targetedObject: target }),
-  
-  openInspection: (target) => {
-    if (typeof document !== "undefined" && document.pointerLockElement) {
-      document.exitPointerLock();
-    }
-    set({ activeInspection: target, isPointerLocked: false, isPaused: true });
-  },
-
+  openInspection: (target) => set({ activeInspection: target, isDraggingLook: false }),
   closeInspection: () => set({ activeInspection: null }),
-
-  unlockCursor: () => {
-    if (typeof document !== "undefined" && document.pointerLockElement) {
-      document.exitPointerLock();
-    }
-    set({ isPointerLocked: false, isPaused: true });
-  },
-
   setFps: (fps) => set({ fps }),
 }));
