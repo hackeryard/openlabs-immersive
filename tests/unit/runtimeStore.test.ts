@@ -4,7 +4,8 @@ import { useRuntimeStore } from "@/features/runtime/store/useRuntimeStore";
 describe("Runtime Store State Management", () => {
   beforeEach(() => {
     useRuntimeStore.setState({
-      isDraggingLook: false,
+      isPointerLocked: false,
+      isHoldingFreeKey: false,
       graphicsQuality: "medium",
       isContextLost: false,
       targetedObject: null,
@@ -15,18 +16,22 @@ describe("Runtime Store State Management", () => {
 
   it("should initialize with default laboratory state", () => {
     const state = useRuntimeStore.getState();
-    expect(state.isDraggingLook).toBe(false);
+    expect(state.isPointerLocked).toBe(false);
+    expect(state.isHoldingFreeKey).toBe(false);
     expect(state.graphicsQuality).toBe("medium");
     expect(state.targetedObject).toBeNull();
     expect(state.activeInspection).toBeNull();
   });
 
-  it("should update drag look state", () => {
-    useRuntimeStore.getState().setIsDraggingLook(true);
-    expect(useRuntimeStore.getState().isDraggingLook).toBe(true);
+  it("should update pointer lock and hold free key states", () => {
+    useRuntimeStore.getState().setPointerLocked(true);
+    expect(useRuntimeStore.getState().isPointerLocked).toBe(true);
 
-    useRuntimeStore.getState().setIsDraggingLook(false);
-    expect(useRuntimeStore.getState().isDraggingLook).toBe(false);
+    useRuntimeStore.getState().setIsHoldingFreeKey(true);
+    expect(useRuntimeStore.getState().isHoldingFreeKey).toBe(true);
+
+    useRuntimeStore.getState().setIsHoldingFreeKey(false);
+    expect(useRuntimeStore.getState().isHoldingFreeKey).toBe(false);
   });
 
   it("should switch graphics quality profiles", () => {

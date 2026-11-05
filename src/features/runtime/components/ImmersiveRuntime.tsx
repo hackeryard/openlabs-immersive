@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { useRef, useCallback, Suspense, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import { useRuntimeStore } from "../store/useRuntimeStore";
@@ -29,16 +29,50 @@ function FpsTracker() {
 }
 
 export function ImmersiveRuntime() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const graphicsQuality = useRuntimeStore((s) => s.graphicsQuality);
   const setContextLost = useRuntimeStore((s) => s.setContextLost);
+  const setPointerLocked = useRuntimeStore((s) => s.setPointerLocked);
+  const activeInspection = useRuntimeStore((s) => s.activeInspection);
+
+  // Sync pointerlock status with zustand store
+  useEffect(() => {
+    const handlePointerLockChange = () => {
+      const isLocked = document.pointerLockElement !== null;
+      setPointerLocked(isLocked);
+    };
+
+    document.addEventListener("pointerlockchange", handlePointerLockChange);
+    return () => {
+      document.removeEventListener("pointerlockchange", handlePointerLockChange);
+    };
+  }, [setPointerLocked]);
+
+  // Request pointer lock on viewport click
+  const handleLockPointer = useCallback(() => {
+    if (activeInspection) return;
+    if (containerRef.current) {
+      try {
+        containerRef.current.requestPointerLock();
+      } catch (err) {
+        console.warn("[Runtime] Could not lock pointer:", err);
+      }
+    }
+  }, [activeInspection]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl">
+    <div
+      ref={containerRef}
+      className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl"
+    >
       {/* 2D HUD, Quality Controls, Reticle, and Modals */}
-      <GameHUD />
+      <GameHUD onLockPointer={handleLockPointer} />
 
-      {/* 3D WebGL Canvas with free-cursor Drag-to-Look */}
-      <div className="h-full w-full cursor-grab active:cursor-grabbing">
+      {/* 3D WebGL Canvas - clicking anywhere re-engages FPS lock */}
+      <div
+        className="h-full w-full cursor-crosshair"
+        onClick={handleLockPointer}
+      >
         <Canvas
           camera={{
             fov: 75,
@@ -80,7 +114,7 @@ export function ImmersiveRuntime() {
               {/* 12m x 10m Laboratory Greybox Environment */}
               <LaboratoryEnvironment />
 
-              {/* First-Person Controller with Drag-to-Look and WASD */}
+              {/* First-Person Controller: Locked by default, freed while holding Esc/Alt */}
               <FirstPersonPlayer initialPosition={[0, 1.0, 3.2]} />
             </Physics>
 
