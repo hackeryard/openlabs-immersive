@@ -15,7 +15,7 @@ interface FirstPersonPlayerProps {
 }
 
 export function FirstPersonPlayer({
-  initialPosition = [0, 1.0, 3.5],
+  initialPosition = [0, 1.0, 3.2],
   walkSpeed = 3.6,
   sprintSpeed = 6.2,
   mouseSensitivity = 0.0022,
@@ -26,6 +26,7 @@ export function FirstPersonPlayer({
   const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
   const isPaused = useRuntimeStore((s) => s.isPaused);
   const setTargetedObject = useRuntimeStore((s) => s.setTargetedObject);
+  const openInspection = useRuntimeStore((s) => s.openInspection);
 
   const keys = useKeyboardInput(!isPaused && isPointerLocked);
 
@@ -58,7 +59,7 @@ export function FirstPersonPlayer({
   }, [isPointerLocked, isPaused, mouseSensitivity]);
 
   // Frame update: Camera position & orientation, physics velocity, raycasting
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!rigidBodyRef.current) return;
 
     // 1. Orient Camera
@@ -125,37 +126,40 @@ export function FirstPersonPlayer({
 
       // 5. Interaction Raycasting
       raycasterRef.current.setFromCamera(centerScreen.current, camera);
-      raycasterRef.current.far = 2.8; // Max interaction reach
+      raycasterRef.current.far = 3.6; // Reach distance (meters)
 
       const intersects = raycasterRef.current.intersectObjects(scene.children, true);
-      let foundInteractable = false;
+      let foundTarget: any = null;
 
       for (const hit of intersects) {
         let currentObj: THREE.Object3D | null = hit.object;
         while (currentObj && currentObj !== scene) {
-          if (currentObj.userData?.isInteractable) {
-            setTargetedObject({
+          if (currentObj.userData && currentObj.userData.isInteractable) {
+            foundTarget = {
               id: currentObj.userData.id || currentObj.uuid,
               name: currentObj.userData.name || "Laboratory Station",
               category: currentObj.userData.category || "Equipment",
               actionPrompt: currentObj.userData.actionPrompt || "Inspect",
+              description: currentObj.userData.description || "",
+              items: currentObj.userData.items || [],
               distance: parseFloat(hit.distance.toFixed(2)),
-            });
-            foundInteractable = true;
-
-            // Trigger action on E press (throttled to 350ms)
-            if (interact && Date.now() - lastInteractTimeRef.current > 350) {
-              lastInteractTimeRef.current = Date.now();
-              console.log(`[Interaction] Interacted with: ${currentObj.userData.name}`);
-            }
+            };
             break;
           }
           currentObj = currentObj.parent;
         }
-        if (foundInteractable) break;
+        if (foundTarget) break;
       }
 
-      if (!foundInteractable) {
+      if (foundTarget) {
+        setTargetedObject(foundTarget);
+
+        // Trigger interaction modal when E is pressed
+        if (interact && Date.now() - lastInteractTimeRef.current > 400) {
+          lastInteractTimeRef.current = Date.now();
+          openInspection(foundTarget);
+        }
+      } else {
         setTargetedObject(null);
       }
     } else {
@@ -176,9 +180,7 @@ export function FirstPersonPlayer({
       mass={75}
       linearDamping={4}
     >
-      {/* Player physical capsule proxy: height 1.5m, radius 0.32m */}
       <CapsuleCollider args={[0.45, 0.32]} position={[0, 0, 0]} />
     </RigidBody>
   );
 }
-
