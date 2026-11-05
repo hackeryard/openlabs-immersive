@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 // Client-only dynamic loading for 3D runtime to prevent SSR WebGL canvas errors
 const ImmersiveRuntime = dynamic(
   () =>
-    import("@/features/runtime/components/ImmersiveRuntimePlaceholder").then(
-      (mod) => mod.ImmersiveRuntimePlaceholder
+    import("@/features/runtime/components/ImmersiveRuntime").then(
+      (mod) => mod.ImmersiveRuntime
     ),
   {
     ssr: false,

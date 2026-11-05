@@ -5,13 +5,8 @@ const nextConfig = {
     "three",
     "@react-three/fiber",
     "@react-three/drei",
-    "@react-three/rapier"
+    "@react-three/rapier",
   ],
-  webpack: (config) => {
-    config.externals = [...(config.externals || []), { canvas: "canvas" }];
-    return config;
-  },
 };
 
 export default nextConfig;
-
