@@ -19,21 +19,16 @@ jobs:
         with:
           node-version: 20
           cache: "yarn"
-          cache-dependency-path: openlabs-immersive/yarn.lock
+          cache-dependency-path: yarn.lock
 
       - name: Install dependencies
-        working-directory: openlabs-immersive
         run: yarn install --frozen-lockfile
 
       - name: Lint
-        working-directory: openlabs-immersive
         run: yarn lint
 
       - name: Unit Tests
-        working-directory: openlabs-immersive
         run: yarn test
 
       - name: Production Build
-        working-directory: openlabs-immersive
         run: yarn build
-
