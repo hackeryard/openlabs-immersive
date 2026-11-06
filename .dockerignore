@@ -10,3 +10,4 @@ tests
 vitest.config.ts
 .env*.local
 .env
+

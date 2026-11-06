@@ -40,5 +40,20 @@ describe("Environment Variable Validation", () => {
     const parsed = envSchema.safeParse(invalidConfig);
     expect(parsed.success).toBe(false);
   });
+
+  it("should allow optional or empty external API and chemistry engine URLs", () => {
+    const standaloneConfig = {
+      NEXT_PUBLIC_OPENLABS_API_URL: "",
+      NEXT_PUBLIC_CHEMISTRY_ENGINE_URL: "",
+      JWT_SECRET: "minimum-16-characters-secret-string",
+    };
+
+    const parsed = envSchema.safeParse(standaloneConfig);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.NEXT_PUBLIC_OPENLABS_API_URL).toBe("");
+      expect(parsed.data.NEXT_PUBLIC_CHEMISTRY_ENGINE_URL).toBe("");
+    }
+  });
 });
 

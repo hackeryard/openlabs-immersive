@@ -5,8 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_OPENLABS_SITE_URL: z.string().url().default("https://openlabs.org.in"),
-  NEXT_PUBLIC_OPENLABS_API_URL: z.string().url().default("https://api.openlabs.org.in"),
-  NEXT_PUBLIC_CHEMISTRY_ENGINE_URL: z.string().url().default("http://localhost:8000"),
+  NEXT_PUBLIC_OPENLABS_API_URL: z.string().url().optional().or(z.literal("")).default(""),
+  NEXT_PUBLIC_CHEMISTRY_ENGINE_URL: z.string().url().optional().or(z.literal("")).default(""),
   JWT_SECRET: z.string().min(16).default("openlabs-dev-secret-do-not-use-in-production-min-32-chars"),
   COOKIE_DOMAIN: z.string().default("localhost"),
 });
