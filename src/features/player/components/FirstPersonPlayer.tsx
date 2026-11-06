@@ -10,6 +10,7 @@ import { useInteractionStore } from "@/features/interaction/store/useInteraction
 import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
 import { InteractionRegistry } from "@/features/interaction/services/InteractionRegistry";
 import { HeldItemView } from "@/features/interaction/components/HeldItemView";
+import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
 
 interface FirstPersonPlayerProps {
   initialPosition?: [number, number, number];
@@ -49,6 +50,7 @@ export function FirstPersonPlayer({
   const raycasterRef = useRef(new THREE.Raycaster());
   const centerScreen = useRef(new THREE.Vector2(0, 0));
   const lastInteractTimeRef = useRef(0);
+  const lastDispenseTimeRef = useRef(0);
 
   // Mouse Look when pointer locked
   useEffect(() => {
@@ -96,6 +98,15 @@ export function FirstPersonPlayer({
         if (held) {
           useInventoryStore.getState().rotateHeldItem(Math.PI / 4);
         }
+      }
+
+      // Hotkey 'T' to Toggle Burette Stopcock Flow
+      if (e.code === "KeyT" || e.key === "t" || e.key === "T") {
+        const sim = useSimulationStore.getState();
+        const isOpen = sim.toggleStopcock();
+        useInteractionStore.getState().setNotification(
+          isOpen ? "Burette Stopcock Opened: Dispensing titrant" : "Burette Stopcock Closed"
+        );
       }
 
       // Hotkey 'F' for inspection or Safety modal
@@ -289,6 +300,11 @@ export function FirstPersonPlayer({
       rigidBodyRef.current.setLinvel({ x: currentLinvel.x * 0.5, y: currentLinvel.y, z: currentLinvel.z * 0.5 }, true);
       setTargetedObject(null);
       setTargetedSurface(null);
+    }
+    // 7. Continuous Burette titrant dispensing when stopcock valve is open
+    if (useSimulationStore.getState().isStopcockOpen && Date.now() - lastDispenseTimeRef.current > 180) {
+      lastDispenseTimeRef.current = Date.now();
+      useSimulationStore.getState().dispenseBurette(0.05);
     }
   });
 

@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { InteractableObject } from "../types";
 import { useInteractionStore } from "../store/useInteractionStore";
+import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
 
 interface InteractiveItemMeshProps {
   object: InteractableObject;
@@ -14,6 +15,8 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
   const meshRef = useRef<THREE.Group>(null);
   const targetedObject = useInteractionStore((s) => s.targetedObject);
   const heldItem = useInteractionStore((s) => s.heldItem);
+  const mixture = useSimulationStore((s) => s.vesselMixtures[object.id]);
+  const isStopcockOpen = useSimulationStore((s) => s.isStopcockOpen);
 
   const isTargeted = targetedObject?.id === object.id;
   const isHeld = heldItem?.id === object.id || object.isHeld;
@@ -93,6 +96,28 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "burette" && (
         <group>
+          {/* Dynamic liquid column inside burette */}
+          {mixture && mixture.volume > 0 && (
+            <mesh position={[0, 0.08 + Math.min(0.6, (mixture.volume / 50.0) * 0.6) / 2, 0]}>
+              <cylinderGeometry
+                args={[0.009, 0.009, Math.max(0.01, Math.min(0.6, (mixture.volume / 50.0) * 0.6)), 16]}
+              />
+              <meshStandardMaterial
+                color={mixture.color || "#e0f2fe"}
+                transparent
+                opacity={mixture.opacity || 0.6}
+              />
+            </mesh>
+          )}
+
+          {/* Droplet animation when stopcock is open */}
+          {isStopcockOpen && (
+            <mesh position={[0, -0.04, 0]}>
+              <sphereGeometry args={[0.004, 8, 8]} />
+              <meshStandardMaterial color="#38bdf8" transparent opacity={0.8} />
+            </mesh>
+          )}
+
           {/* Graduated glass column */}
           <mesh position={[0, 0.35, 0]} castShadow>
             <cylinderGeometry args={[0.012, 0.012, 0.7, 16]} />
@@ -114,7 +139,10 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           </mesh>
 
           {/* Stopcock red handle */}
-          <mesh position={[0.022, 0.06, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh
+            position={[0.022, 0.06, 0]}
+            rotation={[0, 0, isStopcockOpen ? 0 : Math.PI / 2]}
+          >
             <cylinderGeometry args={[0.006, 0.006, 0.03, 12]} />
             <meshStandardMaterial color="#ef4444" roughness={0.3} />
           </mesh>
@@ -132,6 +160,32 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "flask" && (
         <group>
+          {/* Dynamic liquid in conical flask */}
+          {mixture && mixture.volume > 0 && (
+            <mesh
+              position={[
+                0,
+                0.01 + Math.min(0.12, (mixture.volume / 250.0) * 0.12) / 2,
+                0,
+              ]}
+            >
+              <cylinderGeometry
+                args={[
+                  0.045,
+                  0.086,
+                  Math.max(0.01, Math.min(0.12, (mixture.volume / 250.0) * 0.12)),
+                  18,
+                ]}
+              />
+              <meshStandardMaterial
+                color={mixture.color || "#e0f2fe"}
+                transparent
+                opacity={mixture.opacity || 0.7}
+                roughness={0.1}
+              />
+            </mesh>
+          )}
+
           {/* Conical vessel body */}
           <mesh position={[0, 0.09, 0]} castShadow>
             <cylinderGeometry args={[0.03, 0.09, 0.18, 18]} />
@@ -158,6 +212,31 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "beaker" && (
         <group>
+          {/* Dynamic liquid in beaker */}
+          {mixture && mixture.volume > 0 && (
+            <mesh
+              position={[
+                0,
+                0.01 + Math.min(0.11, (mixture.volume / (object.id.includes("250") ? 250 : 100)) * 0.11) / 2,
+                0,
+              ]}
+            >
+              <cylinderGeometry
+                args={[
+                  0.048,
+                  0.048,
+                  Math.max(0.01, Math.min(0.11, (mixture.volume / (object.id.includes("250") ? 250 : 100)) * 0.11)),
+                  18,
+                ]}
+              />
+              <meshStandardMaterial
+                color={mixture.color || "#e0f2fe"}
+                transparent
+                opacity={mixture.opacity || 0.65}
+              />
+            </mesh>
+          )}
+
           <mesh position={[0, 0.07, 0]} castShadow>
             <cylinderGeometry args={[0.052, 0.052, 0.14, 18]} />
             <meshStandardMaterial
@@ -182,6 +261,31 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "cylinder" && (
         <group>
+          {/* Dynamic liquid in cylinder */}
+          {mixture && mixture.volume > 0 && (
+            <mesh
+              position={[
+                0,
+                0.03 + Math.min(0.24, (mixture.volume / 50.0) * 0.24) / 2,
+                0,
+              ]}
+            >
+              <cylinderGeometry
+                args={[
+                  0.019,
+                  0.019,
+                  Math.max(0.01, Math.min(0.24, (mixture.volume / 50.0) * 0.24)),
+                  16,
+                ]}
+              />
+              <meshStandardMaterial
+                color={mixture.color || "#bae6fd"}
+                transparent
+                opacity={mixture.opacity || 0.65}
+              />
+            </mesh>
+          )}
+
           {/* Hexagonal anti-roll base */}
           <mesh position={[0, 0.015, 0]} castShadow>
             <cylinderGeometry args={[0.045, 0.05, 0.03, 6]} />

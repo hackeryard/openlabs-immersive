@@ -101,3 +101,4 @@ describe("Phase 4 - Equipment & Apparatus Subsystem", () => {
     expect(burette.currentPosition).toEqual(defaultPos);
   });
 });
+

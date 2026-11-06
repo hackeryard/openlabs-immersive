@@ -136,3 +136,4 @@ export class SafetyManager {
     return { allowed: true, reason: "Disposal permissible under laboratory protocol." };
   }
 }
+

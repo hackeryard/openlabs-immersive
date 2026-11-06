@@ -96,3 +96,4 @@ describe("Phase 4 - Inventory Store & Interaction Integration", () => {
     expect(mountedBurette.mountedParentId).toBe("stand-burette");
   });
 });
+

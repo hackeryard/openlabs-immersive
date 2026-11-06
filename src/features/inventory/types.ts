@@ -117,3 +117,4 @@ export interface SafetyValidationResult {
   missingPPE: PPEType[];
   warningMessage?: string;
 }
+

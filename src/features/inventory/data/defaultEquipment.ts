@@ -187,3 +187,4 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     isPickable: true,
   },
 ];
+

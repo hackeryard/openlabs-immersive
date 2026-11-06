@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useRuntimeStore, GraphicsQuality } from "@/features/runtime/store/useRuntimeStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
 import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
+import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
 import { SafetyStationModal } from "@/features/inventory/components/SafetyStationModal";
 import { InventoryDrawer } from "@/features/inventory/components/InventoryDrawer";
 import {
@@ -24,6 +25,10 @@ import {
   Shirt,
   RotateCw,
   Package,
+  Droplet,
+  Play,
+  Pause,
+  Award,
 } from "lucide-react";
 
 interface GameHUDProps {
@@ -56,6 +61,15 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   const openSafetyModal = useInventoryStore((s) => s.openSafetyModal);
   const closeSafetyModal = useInventoryStore((s) => s.closeSafetyModal);
   const rotateHeldItem = useInventoryStore((s) => s.rotateHeldItem);
+
+  const vesselMixtures = useSimulationStore((s) => s.vesselMixtures);
+  const isStopcockOpen = useSimulationStore((s) => s.isStopcockOpen);
+  const toggleStopcock = useSimulationStore((s) => s.toggleStopcock);
+  const dispenseBurette = useSimulationStore((s) => s.dispenseBurette);
+  const addIndicatorToFlask = useSimulationStore((s) => s.addIndicatorToFlask);
+  const pipetteAnalyteToFlask = useSimulationStore((s) => s.pipetteAnalyteToFlask);
+  const fillBuretteWithTitrant = useSimulationStore((s) => s.fillBuretteWithTitrant);
+  const experimentState = useSimulationStore((s) => s.experimentState);
 
   // Esc key listener for modal closing
   useEffect(() => {
@@ -150,6 +164,23 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 <HandMetal className="h-2.5 w-2.5 mr-0.5" /> Gloves
               </span>
             </div>
+          </div>
+
+          {/* Experiment Stage Pill */}
+          <div className="hidden lg:flex items-center gap-2 rounded-xl border border-sky-500/30 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs shadow-md">
+            <FlaskConical className="h-3.5 w-3.5 text-sky-400" />
+            <span className="text-slate-400">Step:</span>
+            <span className="font-semibold text-emerald-400">
+              {experimentState.currentStep === "equip_ppe" && "1. Equip Safety PPE"}
+              {experimentState.currentStep === "setup_apparatus" && "2. Assemble Burette & Flask"}
+              {experimentState.currentStep === "pipette_analyte" && "3. Pipette 25 mL NaOH"}
+              {experimentState.currentStep === "add_indicator" && "4. Add Phenolphthalein"}
+              {experimentState.currentStep === "fill_burette" && "5. Fill Burette with HCl"}
+              {experimentState.currentStep === "perform_titration" && "6. Titrate Dropwise [E] / [T]"}
+              {experimentState.currentStep === "record_readings" && "7. Equivalence Reached!"}
+              {experimentState.currentStep === "calculate_concentration" && "8. Calculate Concentration"}
+              {experimentState.currentStep === "completed" && "Completed"}
+            </span>
           </div>
         </div>
 
@@ -327,6 +358,100 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                   </button>
                 )}
 
+                {/* Add Indicator Action Shortcut */}
+                {heldItem?.id === "bottle-phenolphthalein" && targetedObject.id === "flask-conical-250" && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addIndicatorToFlask("phenolphthalein");
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-pink-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-pink-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-pink-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Add 3 Drops Indicator</p>
+                      <p className="text-[11px] text-pink-300">Phenolphthalein pH Indicator</p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Pipette Delivery Shortcut */}
+                {heldItem?.id === "pipette-25" && targetedObject.id === "flask-conical-250" && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pipetteAnalyteToFlask();
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Transfer 25.0 mL NaOH</p>
+                      <p className="text-[11px] text-sky-300">Deliver analyte to conical flask</p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Fill Burette Shortcut */}
+                {heldItem?.id === "bottle-hcl" && (targetedObject.id === "burette-50" || targetedObject.id === "stand-burette") && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fillBuretteWithTitrant();
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Fill Burette with HCl</p>
+                      <p className="text-[11px] text-emerald-300">Fill to 0.00 mL mark</p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Burette Dropwise Dispense & Stopcock Shortcut */}
+                {!heldItem && (targetedObject.id === "burette-50" || targetedObject.id === "stand-burette") && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dispenseBurette(0.05);
+                      }}
+                      className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                        E
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-white">Dispense Single Drop</p>
+                        <p className="text-[11px] text-emerald-300">0.05 mL titrant</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleStopcock();
+                      }}
+                      className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                        T
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-white">Stopcock Valve</p>
+                        <p className="text-[11px] text-sky-300">{isStopcockOpen ? "OPEN (Flowing)" : "CLOSED"}</p>
+                      </div>
+                    </button>
+                  </div>
+                )}
+
                 {/* Inspect button */}
                 <button
                   onClick={(e) => {
@@ -425,6 +550,50 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
               <p className="text-sm text-slate-300 leading-relaxed">
                 {inspectedObject.description}
               </p>
+
+              {/* Dynamic Solution Mixture State (if registered in simulation engine) */}
+              {vesselMixtures[inspectedObject.id] && (
+                <div className="rounded-xl border border-sky-500/30 bg-slate-950/80 p-3 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-sky-400 flex items-center gap-1.5">
+                      <FlaskConical className="h-4 w-4" />
+                      <span>Live Solution Contents</span>
+                    </span>
+                    <span className="font-mono text-emerald-400 font-bold">
+                      {vesselMixtures[inspectedObject.id].volume.toFixed(2)} mL
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
+                    <div className="rounded-lg bg-slate-900 p-2">
+                      <span className="text-[10px] text-slate-400 block">pH Value</span>
+                      <span className="font-mono font-bold text-white">
+                        {vesselMixtures[inspectedObject.id].pH.toFixed(2)}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg bg-slate-900 p-2">
+                      <span className="text-[10px] text-slate-400 block">Indicator</span>
+                      <span className="capitalize text-slate-200">
+                        {vesselMixtures[inspectedObject.id].indicator?.type || "None"}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg bg-slate-900 p-2 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">Color</span>
+                        <span className="text-[10px] text-slate-300 font-mono">
+                          {vesselMixtures[inspectedObject.id].color}
+                        </span>
+                      </div>
+                      <div
+                        className="h-4 w-4 rounded-full border border-white/20 shadow-sm"
+                        style={{ backgroundColor: vesselMixtures[inspectedObject.id].color }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Chemical / Equipment Metadata Specification Grid */}
               {inspectedObject.metadata && (
@@ -586,6 +755,8 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span><strong className="text-sky-400">R</strong> Rotate</span>
           <span>•</span>
           <span><strong className="text-sky-400">I</strong> Inventory</span>
+          <span>•</span>
+          <span><strong className="text-emerald-400">T</strong> Stopcock</span>
           <span>•</span>
           <span className="text-amber-300"><strong className="text-white">Hold Esc</strong> Free Cursor</span>
         </div>

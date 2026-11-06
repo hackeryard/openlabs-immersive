@@ -191,3 +191,4 @@ export function SafetyStationModal({ onClose }: SafetyStationModalProps) {
     </div>
   );
 }
+
