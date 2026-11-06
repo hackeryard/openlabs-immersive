@@ -201,16 +201,6 @@ export function LaboratoryEnvironment() {
           <boxGeometry args={[3.2, 0.1, 1.2]} />
           <meshStandardMaterial color="#0284c7" roughness={0.25} metalness={0.15} />
         </mesh>
-        {/* Burette Stand Pad */}
-        <mesh position={[-0.4, 0.52, 0]} userData={titrationWorkbenchData}>
-          <boxGeometry args={[0.3, 0.04, 0.4]} />
-          <meshStandardMaterial color="#475569" roughness={0.4} metalness={0.7} />
-        </mesh>
-        {/* Titration Flask model placeholder */}
-        <mesh position={[-0.4, 0.64, 0]} userData={titrationWorkbenchData}>
-          <cylinderGeometry args={[0.06, 0.12, 0.2, 16]} />
-          <meshStandardMaterial color="#38bdf8" transparent opacity={0.65} roughness={0.1} />
-        </mesh>
       </RigidBody>
 
       {/* Secondary Preparation Workbench (West) */}

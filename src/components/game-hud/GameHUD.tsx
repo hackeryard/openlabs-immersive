@@ -3,6 +3,9 @@
 import React, { useEffect } from "react";
 import { useRuntimeStore, GraphicsQuality } from "@/features/runtime/store/useRuntimeStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
+import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
+import { SafetyStationModal } from "@/features/inventory/components/SafetyStationModal";
+import { InventoryDrawer } from "@/features/inventory/components/InventoryDrawer";
 import {
   CheckCircle2,
   X,
@@ -14,7 +17,13 @@ import {
   Hand,
   FlaskConical,
   AlertTriangle,
-  Info
+  Info,
+  ShieldCheck,
+  Glasses,
+  HandMetal,
+  Shirt,
+  RotateCw,
+  Package,
 } from "lucide-react";
 
 interface GameHUDProps {
@@ -38,11 +47,29 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   const placeHeldItem = useInteractionStore((s) => s.placeHeldItem);
   const inspect = useInteractionStore((s) => s.inspect);
 
+  const isLabCoatEquipped = useInventoryStore((s) => s.isLabCoatEquipped);
+  const isGogglesEquipped = useInventoryStore((s) => s.isGogglesEquipped);
+  const isGlovesEquipped = useInventoryStore((s) => s.isGlovesEquipped);
+  const isInventoryOpen = useInventoryStore((s) => s.isInventoryOpen);
+  const isSafetyModalOpen = useInventoryStore((s) => s.isSafetyModalOpen);
+  const toggleInventory = useInventoryStore((s) => s.toggleInventory);
+  const openSafetyModal = useInventoryStore((s) => s.openSafetyModal);
+  const closeSafetyModal = useInventoryStore((s) => s.closeSafetyModal);
+  const rotateHeldItem = useInventoryStore((s) => s.rotateHeldItem);
+
   // Esc key listener for modal closing
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && useInteractionStore.getState().inspectedObject) {
-        useInteractionStore.getState().closeInspection();
+      if (e.key === "Escape") {
+        if (useInteractionStore.getState().inspectedObject) {
+          useInteractionStore.getState().closeInspection();
+        }
+        if (useInventoryStore.getState().isSafetyModalOpen) {
+          useInventoryStore.getState().closeSafetyModal();
+        }
+        if (useInventoryStore.getState().isInventoryOpen) {
+          useInventoryStore.getState().setInventoryOpen(false);
+        }
       }
     };
 
@@ -52,24 +79,97 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
     };
   }, []);
 
+  const anyModalOpen = Boolean(inspectedObject) || isSafetyModalOpen || isInventoryOpen;
+
+  // Determine contextual action message
+  const isHoldingBurette = heldItem?.id === "burette-50" || heldItem?.modelType === "burette";
+  const isHoldingFlask = heldItem?.id === "flask-conical-250" || heldItem?.modelType === "flask";
+  const isTargetingStand = targetedObject?.id === "stand-burette" || targetedSurface?.surfaceId === "stand-burette";
+
+  let mountActionLabel = "Place Held Item";
+  if (isTargetingStand) {
+    if (isHoldingBurette) {
+      mountActionLabel = "Mount Burette to Clamp";
+    } else if (isHoldingFlask) {
+      mountActionLabel = "Position Flask Under Burette";
+    }
+  }
+
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-hidden">
       {/* =========================================================================
           TOP HUD BAR
           ========================================================================= */}
       <div className="flex items-center justify-between p-4 z-30">
-        <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs font-mono text-slate-300 shadow-md">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          <span>FPS: {fps}</span>
-          <span className="text-slate-600">|</span>
-          <span className="uppercase text-sky-400 font-semibold">{graphicsQuality}</span>
+        {/* Left: FPS & Quality */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs font-mono text-slate-300 shadow-md">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span>FPS: {fps}</span>
+            <span className="text-slate-600">|</span>
+            <span className="uppercase text-sky-400 font-semibold">{graphicsQuality}</span>
+          </div>
+
+          {/* PPE Gear Status Pill (Clickable to open Safety Modal) */}
+          <div
+            className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5 backdrop-blur text-xs shadow-md cursor-pointer hover:border-emerald-500/50 transition"
+            onClick={(e) => {
+              e.stopPropagation();
+              openSafetyModal();
+            }}
+            title="Click to view Safety Equipment & PPE"
+          >
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <span className="text-slate-400 font-medium">PPE:</span>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  isLabCoatEquipped
+                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                <Shirt className="h-2.5 w-2.5 mr-0.5" /> Coat
+              </span>
+              <span
+                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  isGogglesEquipped
+                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                <Glasses className="h-2.5 w-2.5 mr-0.5" /> Goggles
+              </span>
+              <span
+                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  isGlovesEquipped
+                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                <HandMetal className="h-2.5 w-2.5 mr-0.5" /> Gloves
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Status indicator & Graphics Quality Switcher */}
+        {/* Right: Inventory button, Cursor status & Graphics switcher */}
         <div
           className="pointer-events-auto flex items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Inventory Drawer Button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleInventory();
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-sky-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
+          >
+            <Package className="h-3.5 w-3.5 text-sky-400" />
+            <span>Inventory [I]</span>
+          </button>
+
           {/* Cursor status badge */}
           <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-xs backdrop-blur shadow-md">
             {isPointerLocked ? (
@@ -112,12 +212,24 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       </div>
 
       {/* =========================================================================
-          NOTIFICATION TOAST (Pops on Pickup / Place / Action)
+          NOTIFICATION TOAST (Pops on Pickup / Place / Action / Safety Violations)
           ========================================================================= */}
       {notification && (
         <div className="pointer-events-none absolute top-16 inset-x-0 flex justify-center z-40 animate-in fade-in slide-in-from-top-3 duration-200">
-          <div className="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold text-sky-300 shadow-xl backdrop-blur-md">
-            <Info className="h-4 w-4 text-sky-400" />
+          <div
+            className={`flex items-center gap-2.5 rounded-xl border px-4 py-2 text-xs font-semibold shadow-2xl backdrop-blur-md max-w-xl ${
+              notification.includes("Violation") || notification.includes("Prohibited") || notification.includes("Cannot")
+                ? "border-rose-500/50 bg-rose-950/90 text-rose-200"
+                : notification.includes("Mounted") || notification.includes("Equipped")
+                ? "border-emerald-500/50 bg-slate-950/90 text-emerald-300"
+                : "border-sky-500/40 bg-slate-950/90 text-sky-300"
+            }`}
+          >
+            {notification.includes("Violation") ? (
+              <AlertTriangle className="h-4 w-4 text-rose-400 flex-shrink-0" />
+            ) : (
+              <Info className="h-4 w-4 text-sky-400 flex-shrink-0" />
+            )}
             <span>{notification}</span>
           </div>
         </div>
@@ -129,21 +241,21 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
         <div
           className={`relative transition-all duration-200 ${
-            targetedObject || (heldItem && targetedSurface)
+            targetedObject || (heldItem && (targetedSurface || isTargetingStand))
               ? "h-5 w-5 rounded-full border-2 border-emerald-400 bg-emerald-400/25 scale-125 shadow-lg shadow-emerald-500/30"
               : "h-2 w-2 rounded-full bg-white/70 shadow-sm"
           }`}
         >
-          {(targetedObject || (heldItem && targetedSurface)) && (
+          {(targetedObject || (heldItem && (targetedSurface || isTargetingStand))) && (
             <div className="absolute -inset-1 animate-ping rounded-full border border-emerald-400/60" />
           )}
         </div>
 
         {/* Dynamic Action Prompt Card */}
-        {!inspectedObject && (
+        {!anyModalOpen && (
           <div className="absolute top-[56%] flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 pointer-events-auto">
-            {/* Condition 1: Holding an item and targeting a valid placement surface */}
-            {heldItem && targetedSurface && (
+            {/* Condition 1: Holding an item and targeting a valid placement surface or apparatus mount */}
+            {heldItem && (targetedSurface || isTargetingStand) && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -156,19 +268,19 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 </span>
                 <div>
                   <p className="text-xs font-semibold text-white">
-                    Place <span className="text-emerald-400">{heldItem.name}</span>
+                    {mountActionLabel}: <span className="text-emerald-400">{heldItem.name}</span>
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    Surface: {targetedSurface.surfaceName}
+                    Target: {targetedSurface?.surfaceName || targetedObject?.name || "Apparatus Stand"}
                   </p>
                 </div>
               </button>
             )}
 
             {/* Condition 2: Targeting an item or station without placement mode */}
-            {targetedObject && (!heldItem || !targetedSurface) && (
+            {targetedObject && (!heldItem || (!targetedSurface && !isTargetingStand)) && (
               <div className="flex items-center gap-2">
-                {/* Pick up button (if pickable) */}
+                {/* Pick up / Mount button (if pickable) */}
                 {targetedObject.isPickable && (
                   <button
                     onClick={(e) => {
@@ -196,11 +308,34 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                   </button>
                 )}
 
+                {/* Safety Station Access Shortcut on E */}
+                {targetedObject.id === "station-safety" && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openSafetyModal();
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Access PPE & Safety</p>
+                      <p className="text-[11px] text-slate-400">Equip Lab Coat, Goggles & Gloves</p>
+                    </div>
+                  </button>
+                )}
+
                 {/* Inspect button */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    inspect(targetedObject);
+                    if (targetedObject.id === "station-safety") {
+                      openSafetyModal();
+                    } else {
+                      inspect(targetedObject);
+                    }
                   }}
                   className="flex items-center gap-2 rounded-2xl border border-sky-500/40 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
                 >
@@ -223,7 +358,7 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       </div>
 
       {/* =========================================================================
-          ACTIVE HELD ITEM HUD SLOT (Bottom-Right)
+          ACTIVE HELD ITEM HUD SLOT (Bottom-Right) with Quick Rotate
           ========================================================================= */}
       {heldItem && (
         <div className="pointer-events-auto absolute bottom-20 right-6 z-30 animate-in fade-in slide-in-from-bottom-2 duration-150">
@@ -239,6 +374,16 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 {heldItem.name}
               </p>
             </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                rotateHeldItem(Math.PI / 4);
+              }}
+              title="Rotate Item [R]"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-sky-300 transition"
+            >
+              <RotateCw className="h-4 w-4" />
+            </button>
           </div>
         </div>
       )}
@@ -319,6 +464,24 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                       </span>
                     </div>
                   )}
+
+                  {inspectedObject.metadata.tolerance && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Tolerance</span>
+                      <span className="text-sm font-semibold text-emerald-400 font-mono">
+                        {inspectedObject.metadata.tolerance}
+                      </span>
+                    </div>
+                  )}
+
+                  {inspectedObject.metadata.material && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Material</span>
+                      <span className="text-sm font-semibold text-slate-200">
+                        {inspectedObject.metadata.material}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -385,6 +548,26 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
         </div>
       )}
 
+      {/* Safety Station & PPE Modal */}
+      {isSafetyModalOpen && (
+        <SafetyStationModal
+          onClose={() => {
+            closeSafetyModal();
+            onLockPointer();
+          }}
+        />
+      )}
+
+      {/* Inventory & Equipment Drawer */}
+      {isInventoryOpen && (
+        <InventoryDrawer
+          onClose={() => {
+            toggleInventory();
+            onLockPointer();
+          }}
+        />
+      )}
+
       {/* =========================================================================
           BOTTOM CONTROLS PILL
           ========================================================================= */}
@@ -396,9 +579,13 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span>•</span>
           <span><strong className="text-white">Shift</strong> Sprint</span>
           <span>•</span>
-          <span><strong className="text-emerald-400">E</strong> Pick up / Place</span>
+          <span><strong className="text-emerald-400">E</strong> Pick up / Mount</span>
           <span>•</span>
           <span><strong className="text-sky-400">F</strong> Inspect</span>
+          <span>•</span>
+          <span><strong className="text-sky-400">R</strong> Rotate</span>
+          <span>•</span>
+          <span><strong className="text-sky-400">I</strong> Inventory</span>
           <span>•</span>
           <span className="text-amber-300"><strong className="text-white">Hold Esc</strong> Free Cursor</span>
         </div>

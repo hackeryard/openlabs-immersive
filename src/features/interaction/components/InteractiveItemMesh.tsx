@@ -22,7 +22,7 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
   useFrame((state) => {
     if (!meshRef.current) return;
     if (isTargeted) {
-      const pulse = Math.sin(state.clock.elapsedTime * 4) * 0.05 + 1.05;
+      const pulse = Math.sin(state.clock.elapsedTime * 4) * 0.04 + 1.04;
       meshRef.current.scale.set(pulse, pulse, pulse);
     } else {
       meshRef.current.scale.set(1, 1, 1);
@@ -45,87 +45,94 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
         id: object.id,
       }}
     >
-      {/* 1. Amber Reagent Bottle (HCl) */}
-      {modelType === "bottle-amber" && (
+      {/* =====================================================================
+          1. BURETTE RETORT STAND (Heavy Base + Chrome Rod + Clamp)
+          ===================================================================== */}
+      {modelType === "burette-stand" && (
         <group>
-          {/* Amber glass body */}
-          <mesh position={[0, 0.1, 0]} castShadow>
-            <cylinderGeometry args={[0.07, 0.07, 0.2, 18]} />
+          {/* Heavy rectangular cast-iron base */}
+          <mesh position={[0, 0.015, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.22, 0.03, 0.32]} />
             <meshStandardMaterial
-              color="#78350f"
-              roughness={0.25}
-              metalness={0.1}
+              color="#1e293b"
+              roughness={0.8}
+              metalness={0.7}
               emissive={isTargeted ? "#10b981" : "#000000"}
               emissiveIntensity={isTargeted ? 0.35 : 0}
             />
           </mesh>
-          {/* Bottle neck & red screw cap */}
-          <mesh position={[0, 0.22, 0]}>
-            <cylinderGeometry args={[0.035, 0.04, 0.05, 16]} />
-            <meshStandardMaterial color="#dc2626" roughness={0.3} />
+
+          {/* White porcelain / ceramic contrast tile on the base */}
+          <mesh position={[0, 0.032, 0.04]}>
+            <boxGeometry args={[0.15, 0.005, 0.16]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.2} />
           </mesh>
-          {/* Paper label */}
-          <mesh position={[0, 0.1, 0.071]}>
-            <planeGeometry args={[0.08, 0.1]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.8} />
+
+          {/* Vertical stainless steel support rod */}
+          <mesh position={[0, 0.45, -0.1]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.9, 16]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+          </mesh>
+
+          {/* Boss-head clamp holder bracket */}
+          <mesh position={[0, 0.6, -0.05]}>
+            <boxGeometry args={[0.03, 0.04, 0.1]} />
+            <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.4} />
+          </mesh>
+
+          {/* Burette Clamp Prong Jaws with red rubber sleeve */}
+          <mesh position={[0, 0.6, 0.02]} rotation={[0, 0, Math.PI / 2]}>
+            <torusGeometry args={[0.018, 0.006, 12, 24, Math.PI * 1.5]} />
+            <meshStandardMaterial color="#dc2626" roughness={0.5} />
           </mesh>
         </group>
       )}
 
-      {/* 2. Clear Reagent Bottle (NaOH) */}
-      {modelType === "bottle-clear" && (
+      {/* =====================================================================
+          2. 50 mL PRECISION GLASS BURETTE
+          ===================================================================== */}
+      {modelType === "burette" && (
         <group>
-          {/* Glass cylinder */}
-          <mesh position={[0, 0.1, 0]} castShadow>
-            <cylinderGeometry args={[0.07, 0.07, 0.2, 18]} />
+          {/* Graduated glass column */}
+          <mesh position={[0, 0.35, 0]} castShadow>
+            <cylinderGeometry args={[0.012, 0.012, 0.7, 16]} />
             <meshStandardMaterial
-              color="#e2e8f0"
+              color="#e0f2fe"
               transparent
-              opacity={0.7}
-              roughness={0.15}
+              opacity={0.65}
+              roughness={0.1}
               metalness={0.1}
-              emissive={isTargeted ? "#10b981" : "#000000"}
-              emissiveIntensity={isTargeted ? 0.35 : 0}
-            />
-          </mesh>
-          {/* Blue chemical cap */}
-          <mesh position={[0, 0.22, 0]}>
-            <cylinderGeometry args={[0.035, 0.04, 0.05, 16]} />
-            <meshStandardMaterial color="#0284c7" roughness={0.3} />
-          </mesh>
-          {/* Paper label */}
-          <mesh position={[0, 0.1, 0.071]}>
-            <planeGeometry args={[0.08, 0.1]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.8} />
-          </mesh>
-        </group>
-      )}
-
-      {/* 3. Small Dropper Bottle (Phenolphthalein) */}
-      {modelType === "dropper" && (
-        <group>
-          {/* Small amber vial */}
-          <mesh position={[0, 0.06, 0]} castShadow>
-            <cylinderGeometry args={[0.04, 0.04, 0.12, 16]} />
-            <meshStandardMaterial
-              color="#92400e"
-              roughness={0.2}
               emissive={isTargeted ? "#10b981" : "#000000"}
               emissiveIntensity={isTargeted ? 0.4 : 0}
             />
           </mesh>
-          {/* Black rubber dropper bulb */}
-          <mesh position={[0, 0.14, 0]}>
-            <sphereGeometry args={[0.022, 12, 12]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.9} />
+
+          {/* PTFE rotary stopcock valve block */}
+          <mesh position={[0, 0.06, 0]}>
+            <boxGeometry args={[0.035, 0.025, 0.025]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.3} />
+          </mesh>
+
+          {/* Stopcock red handle */}
+          <mesh position={[0.022, 0.06, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.006, 0.006, 0.03, 12]} />
+            <meshStandardMaterial color="#ef4444" roughness={0.3} />
+          </mesh>
+
+          {/* Precision tapered capillary jet delivery tip */}
+          <mesh position={[0, 0.02, 0]} rotation={[Math.PI, 0, 0]}>
+            <coneGeometry args={[0.008, 0.05, 12]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} roughness={0.1} />
           </mesh>
         </group>
       )}
 
-      {/* 4. Conical (Erlenmeyer) Flask 250mL */}
+      {/* =====================================================================
+          3. 250 mL CONICAL (ERLENMEYER) FLASK
+          ===================================================================== */}
       {modelType === "flask" && (
         <group>
-          {/* Conical body */}
+          {/* Conical vessel body */}
           <mesh position={[0, 0.09, 0]} castShadow>
             <cylinderGeometry args={[0.03, 0.09, 0.18, 18]} />
             <meshStandardMaterial
@@ -138,7 +145,7 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
               emissiveIntensity={isTargeted ? 0.35 : 0}
             />
           </mesh>
-          {/* Neck rim */}
+          {/* Narrow neck & reinforced lip rim */}
           <mesh position={[0, 0.19, 0]}>
             <cylinderGeometry args={[0.032, 0.03, 0.03, 16]} />
             <meshStandardMaterial color="#bae6fd" transparent opacity={0.7} roughness={0.1} />
@@ -146,11 +153,13 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
         </group>
       )}
 
-      {/* 5. 100mL Glass Beaker */}
+      {/* =====================================================================
+          4. BOROSILICATE GLASS BEAKER (100 mL / 250 mL)
+          ===================================================================== */}
       {modelType === "beaker" && (
         <group>
           <mesh position={[0, 0.07, 0]} castShadow>
-            <cylinderGeometry args={[0.05, 0.05, 0.14, 18]} />
+            <cylinderGeometry args={[0.052, 0.052, 0.14, 18]} />
             <meshStandardMaterial
               color="#e0f2fe"
               transparent
@@ -159,6 +168,238 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
               emissive={isTargeted ? "#10b981" : "#000000"}
               emissiveIntensity={isTargeted ? 0.35 : 0}
             />
+          </mesh>
+          {/* Beaker pour lip */}
+          <mesh position={[0.045, 0.138, 0]} rotation={[0, 0, -0.4]}>
+            <cylinderGeometry args={[0.012, 0.018, 0.015, 8]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          5. 50 mL GRADUATED MEASURING CYLINDER
+          ===================================================================== */}
+      {modelType === "cylinder" && (
+        <group>
+          {/* Hexagonal anti-roll base */}
+          <mesh position={[0, 0.015, 0]} castShadow>
+            <cylinderGeometry args={[0.045, 0.05, 0.03, 6]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.4} />
+          </mesh>
+          {/* Tall graduated cylinder column */}
+          <mesh position={[0, 0.17, 0]} castShadow>
+            <cylinderGeometry args={[0.022, 0.022, 0.3, 16]} />
+            <meshStandardMaterial
+              color="#bae6fd"
+              transparent
+              opacity={0.65}
+              roughness={0.1}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          {/* Pour spout rim */}
+          <mesh position={[0.018, 0.318, 0]} rotation={[0, 0, -0.3]}>
+            <cylinderGeometry args={[0.008, 0.012, 0.012, 8]} />
+            <meshStandardMaterial color="#bae6fd" transparent opacity={0.7} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          6. 25 mL VOLUMETRIC TRANSFER PIPETTE & BULB
+          ===================================================================== */}
+      {modelType === "pipette" && (
+        <group>
+          {/* Lower glass stem */}
+          <mesh position={[0, 0.12, 0]}>
+            <cylinderGeometry args={[0.005, 0.005, 0.24, 12]} />
+            <meshStandardMaterial
+              color="#e0f2fe"
+              transparent
+              opacity={0.7}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          {/* Central calibrated expansion bulb */}
+          <mesh position={[0, 0.28, 0]}>
+            <sphereGeometry args={[0.022, 14, 14]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} />
+          </mesh>
+          {/* Upper pipette stem with calibration mark */}
+          <mesh position={[0, 0.42, 0]}>
+            <cylinderGeometry args={[0.005, 0.005, 0.22, 12]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} />
+          </mesh>
+          {/* Red rubber 3-valve pipette filler bulb */}
+          <mesh position={[0, 0.56, 0]}>
+            <sphereGeometry args={[0.03, 14, 14]} />
+            <meshStandardMaterial color="#dc2626" roughness={0.8} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          7. TEST TUBE RACK WITH 6 TUBES
+          ===================================================================== */}
+      {modelType === "test-tubes" && (
+        <group>
+          {/* Acrylic rack base and tier plates */}
+          <mesh position={[0, 0.01, 0]}>
+            <boxGeometry args={[0.26, 0.015, 0.09]} />
+            <meshStandardMaterial color="#475569" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.08, 0]}>
+            <boxGeometry args={[0.26, 0.01, 0.09]} />
+            <meshStandardMaterial color="#475569" roughness={0.5} />
+          </mesh>
+          {/* 6 Glass test tubes */}
+          {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((xOffset, idx) => (
+            <group key={idx} position={[xOffset, 0.08, 0]}>
+              <mesh>
+                <cylinderGeometry args={[0.01, 0.01, 0.14, 12]} />
+                <meshStandardMaterial
+                  color="#e0f2fe"
+                  transparent
+                  opacity={0.65}
+                  roughness={0.1}
+                  emissive={isTargeted ? "#10b981" : "#000000"}
+                  emissiveIntensity={isTargeted ? 0.35 : 0}
+                />
+              </mesh>
+              {/* Rounded hemisphere bottom */}
+              <mesh position={[0, -0.07, 0]}>
+                <sphereGeometry args={[0.01, 12, 12]} />
+                <meshStandardMaterial color="#e0f2fe" transparent opacity={0.65} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* =====================================================================
+          8. GLASS STIRRING ROD
+          ===================================================================== */}
+      {modelType === "stir-rod" && (
+        <group rotation={[0, 0, 0.2]}>
+          <mesh position={[0, 0.1, 0]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.24, 12]} />
+            <meshStandardMaterial
+              color="#f8fafc"
+              roughness={0.1}
+              metalness={0.2}
+              transparent
+              opacity={0.8}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.4 : 0}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          9. DEIONIZED WATER WASH BOTTLE
+          ===================================================================== */}
+      {modelType === "wash-bottle" && (
+        <group>
+          {/* Translucent squeeze bottle body */}
+          <mesh position={[0, 0.12, 0]} castShadow>
+            <cylinderGeometry args={[0.045, 0.045, 0.22, 16]} />
+            <meshStandardMaterial
+              color="#f1f5f9"
+              transparent
+              opacity={0.85}
+              roughness={0.4}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          {/* Blue screw cap */}
+          <mesh position={[0, 0.24, 0]}>
+            <cylinderGeometry args={[0.025, 0.028, 0.03, 14]} />
+            <meshStandardMaterial color="#0284c7" roughness={0.3} />
+          </mesh>
+          {/* Curved wash spout delivery tube */}
+          <mesh position={[0.02, 0.28, 0]} rotation={[0, 0, -0.5]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.09, 10]} />
+            <meshStandardMaterial color="#0284c7" roughness={0.3} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          10. AMBER CHEMICAL BOTTLE (HCl Reagent)
+          ===================================================================== */}
+      {modelType === "bottle-amber" && (
+        <group>
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.07, 0.2, 18]} />
+            <meshStandardMaterial
+              color="#78350f"
+              roughness={0.25}
+              metalness={0.1}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          <mesh position={[0, 0.22, 0]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.05, 16]} />
+            <meshStandardMaterial color="#dc2626" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.1, 0.071]}>
+            <planeGeometry args={[0.08, 0.1]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.8} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          11. CLEAR CHEMICAL BOTTLE (NaOH Analyte)
+          ===================================================================== */}
+      {modelType === "bottle-clear" && (
+        <group>
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.07, 0.2, 18]} />
+            <meshStandardMaterial
+              color="#e2e8f0"
+              transparent
+              opacity={0.7}
+              roughness={0.15}
+              metalness={0.1}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          <mesh position={[0, 0.22, 0]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.05, 16]} />
+            <meshStandardMaterial color="#0284c7" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.1, 0.071]}>
+            <planeGeometry args={[0.08, 0.1]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.8} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          12. DROPPER BOTTLE (Phenolphthalein / Methyl Orange)
+          ===================================================================== */}
+      {modelType === "dropper" && (
+        <group>
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <cylinderGeometry args={[0.04, 0.04, 0.12, 16]} />
+            <meshStandardMaterial
+              color="#92400e"
+              roughness={0.2}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.4 : 0}
+            />
+          </mesh>
+          <mesh position={[0, 0.14, 0]}>
+            <sphereGeometry args={[0.022, 12, 12]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.9} />
           </mesh>
         </group>
       )}

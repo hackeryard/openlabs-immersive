@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { InteractionRegistry } from "@/features/interaction/services/InteractionRegistry";
 import { InteractionManager } from "@/features/interaction/services/InteractionManager";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
+import { SafetyManager } from "@/features/inventory/services/SafetyManager";
 import { InteractionContext, TargetedPlacementSurface } from "@/features/interaction/types";
 
 describe("Generic Laboratory Interaction System", () => {
@@ -12,6 +13,12 @@ describe("Generic Laboratory Interaction System", () => {
     registry = InteractionRegistry.getInstance();
     registry.reset();
     manager = InteractionManager.getInstance();
+
+    // Ensure PPE is equipped for generic interaction tests with chemicals
+    const safety = SafetyManager.getInstance();
+    safety.setEquipped("lab_coat", true);
+    safety.setEquipped("safety_goggles", true);
+    safety.setEquipped("nitrile_gloves", true);
 
     useInteractionStore.setState({
       heldItem: null,
@@ -189,7 +196,7 @@ describe("Generic Laboratory Interaction System", () => {
       const placed = useInteractionStore.getState().placeHeldItem();
       expect(placed).toBe(true);
       expect(useInteractionStore.getState().heldItem).toBeNull();
-      expect(useInteractionStore.getState().notification).toContain("Placed: Hydrochloric Acid");
+      expect(useInteractionStore.getState().notification).toContain("Placed Hydrochloric Acid");
     });
 
     it("should manage object inspection modal state", () => {

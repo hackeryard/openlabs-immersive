@@ -7,6 +7,7 @@ import {
 } from "../types";
 import { InteractionManager } from "../services/InteractionManager";
 import { InteractionRegistry } from "../services/InteractionRegistry";
+import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
 
 interface InteractionState {
   heldItem: HeldItem | null;
@@ -55,6 +56,8 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
       const result = manager.pickup(objectId, context);
       if (result.success) {
         const held = manager.createHeldItem(object);
+        useInventoryStore.getState().resetRotation();
+
         set({
           heldItem: held,
           targetedObject: null,
@@ -71,7 +74,7 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
         return true;
       } else {
         set({ notification: result.error || "Cannot pick up item" });
-        setTimeout(() => set({ notification: null }), 2500);
+        setTimeout(() => set({ notification: null }), 3500);
         return false;
       }
     },
@@ -94,11 +97,11 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
         set({
           heldItem: null,
           targetedSurface: null,
-          notification: `Placed: ${itemName}`,
+          notification: result.message || `Placed: ${itemName}`,
         });
 
         setTimeout(() => {
-          if (get().notification?.startsWith("Placed")) {
+          if (get().notification?.startsWith("Placed") || get().notification?.startsWith("Mounted")) {
             set({ notification: null });
           }
         }, 3000);
@@ -106,7 +109,7 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
         return true;
       } else {
         set({ notification: result.error || "Cannot place item here" });
-        setTimeout(() => set({ notification: null }), 2500);
+        setTimeout(() => set({ notification: null }), 3000);
         return false;
       }
     },
@@ -118,8 +121,19 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
       set({ inspectedObject: object });
     },
 
-    closeInspection: () => set({ inspectedObject: null }),
+    closeInspection: () => {
+      set({ inspectedObject: null });
+    },
 
-    setNotification: (msg) => set({ notification: msg }),
+    setNotification: (msg) => {
+      set({ notification: msg });
+      if (msg) {
+        setTimeout(() => {
+          if (get().notification === msg) {
+            set({ notification: null });
+          }
+        }, 3000);
+      }
+    },
   };
 });

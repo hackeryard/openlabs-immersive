@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { useKeyboardInput } from "../hooks/useKeyboardInput";
 import { useRuntimeStore } from "@/features/runtime/store/useRuntimeStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
+import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
 import { InteractionRegistry } from "@/features/interaction/services/InteractionRegistry";
 import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
@@ -80,11 +81,39 @@ export function FirstPersonPlayer({
         }
       }
 
-      // Hotkey 'F' for inspection
-      if ((e.key === "KeyF" || e.code === "KeyF" || e.key === "f") && !useInteractionStore.getState().inspectedObject) {
+      // Hotkey 'I' for Inventory Drawer
+      if (e.code === "KeyI" || e.key === "i" || e.key === "I") {
+        const invState = useInventoryStore.getState();
+        invState.toggleInventory();
+        if (document.pointerLockElement) {
+          document.exitPointerLock();
+        }
+      }
+
+      // Hotkey 'R' to Rotate Held Item
+      if (e.code === "KeyR" || e.key === "r" || e.key === "R") {
+        const held = useInteractionStore.getState().heldItem;
+        if (held) {
+          useInventoryStore.getState().rotateHeldItem(Math.PI / 4);
+        }
+      }
+
+      // Hotkey 'F' for inspection or Safety modal
+      if (
+        (e.key === "KeyF" || e.code === "KeyF" || e.key === "f") &&
+        !useInteractionStore.getState().inspectedObject &&
+        !useInventoryStore.getState().isSafetyModalOpen
+      ) {
         const target = useInteractionStore.getState().targetedObject;
         if (target) {
-          inspect(target);
+          if (target.id === "station-safety") {
+            useInventoryStore.getState().openSafetyModal();
+            if (document.pointerLockElement) {
+              document.exitPointerLock();
+            }
+          } else {
+            inspect(target);
+          }
         }
       }
     };
@@ -92,7 +121,12 @@ export function FirstPersonPlayer({
     const handleKeyUp = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.code === "Escape" || e.key === "Alt") {
         setIsHoldingFreeKey(false);
-        if (!useInteractionStore.getState().inspectedObject) {
+        const hasOpenModal =
+          Boolean(useInteractionStore.getState().inspectedObject) ||
+          useInventoryStore.getState().isSafetyModalOpen ||
+          useInventoryStore.getState().isInventoryOpen;
+
+        if (!hasOpenModal) {
           try {
             domElement.requestPointerLock();
           } catch {}
@@ -131,7 +165,12 @@ export function FirstPersonPlayer({
     }
 
     // 4. Movement handling
-    if (!inspectedObject) {
+    const isModalOpen =
+      Boolean(inspectedObject) ||
+      useInventoryStore.getState().isSafetyModalOpen ||
+      useInventoryStore.getState().isInventoryOpen;
+
+    if (!isModalOpen) {
       const { forward, backward, left, right, sprint, interact } = keys.current;
 
       const speed = sprint ? sprintSpeed : walkSpeed;
@@ -232,7 +271,14 @@ export function FirstPersonPlayer({
         else if (!currentHeld && foundTarget && foundTarget.isPickable) {
           pickup(foundTarget.id);
         }
-        // Priority 3: If targeting an apparatus/station, open inspection
+        // Priority 3: If targeting safety station, open safety modal
+        else if (foundTarget && foundTarget.id === "station-safety") {
+          useInventoryStore.getState().openSafetyModal();
+          if (document.pointerLockElement) {
+            document.exitPointerLock();
+          }
+        }
+        // Priority 4: If targeting an apparatus/station, open inspection
         else if (foundTarget) {
           inspect(foundTarget);
         }

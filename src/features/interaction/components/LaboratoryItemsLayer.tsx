@@ -1,19 +1,28 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { InteractionRegistry } from "../services/InteractionRegistry";
 import { InteractiveItemMesh } from "./InteractiveItemMesh";
 import { useInteractionStore } from "../store/useInteractionStore";
+import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
 
 export function LaboratoryItemsLayer() {
   const heldItem = useInteractionStore((s) => s.heldItem);
+  const mountedApparatus = useInventoryStore((s) => s.mountedApparatus);
   const registry = InteractionRegistry.getInstance();
-  const [items, setItems] = useState(() => registry.getAll().filter((o) => o.isPickable));
 
-  // Sync state whenever an item is picked up or placed down
+  const getVisibleItems = useCallback(() => {
+    return registry
+      .getAll()
+      .filter((o) => o.isPickable || o.metadata?.modelType === "burette-stand");
+  }, [registry]);
+
+  const [items, setItems] = useState(getVisibleItems);
+
+  // Sync state whenever an item is picked up, placed down, or mounted/unmounted
   useEffect(() => {
-    setItems([...registry.getAll().filter((o) => o.isPickable)]);
-  }, [heldItem, registry]);
+    setItems([...getVisibleItems()]);
+  }, [heldItem, mountedApparatus, getVisibleItems]);
 
   return (
     <group name="laboratory-items-layer">

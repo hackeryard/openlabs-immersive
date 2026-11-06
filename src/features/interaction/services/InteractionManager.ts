@@ -7,13 +7,19 @@ import {
   TargetedPlacementSurface,
 } from "../types";
 import { InteractionRegistry } from "./InteractionRegistry";
+import { SafetyManager } from "@/features/inventory/services/SafetyManager";
+import { EquipmentManager } from "@/features/inventory/services/EquipmentManager";
 
 export class InteractionManager {
   private static instance: InteractionManager;
   private registry: InteractionRegistry;
+  private safetyManager: SafetyManager;
+  private equipmentManager: EquipmentManager;
 
   private constructor() {
     this.registry = InteractionRegistry.getInstance();
+    this.safetyManager = SafetyManager.getInstance();
+    this.equipmentManager = EquipmentManager.getInstance();
   }
 
   public static getInstance(): InteractionManager {
@@ -49,12 +55,30 @@ export class InteractionManager {
         if (context.heldItem !== null) {
           return { allowed: false, reason: `Hands full: Already carrying ${context.heldItem.name}` };
         }
+
+        // Validate PPE requirements for chemical reagents
+        const safetyCheck = this.safetyManager.validateHandlingSafety(target.id);
+        if (!safetyCheck.allowed) {
+          return { allowed: false, reason: safetyCheck.warningMessage };
+        }
+
         return { allowed: true };
 
       case "place":
         if (context.heldItem === null) {
           return { allowed: false, reason: "No item currently held to place" };
         }
+
+        // Check if mounting onto an apparatus stand
+        if (target.id === "stand-burette" || target.metadata?.mountSlots) {
+          const mountCheck = this.equipmentManager.canMount(context.heldItem.id, target.id);
+          if (mountCheck.allowed) {
+            return { allowed: true };
+          }
+          // If not mountable, fall back to checking if surface placement allowed
+          return { allowed: false, reason: mountCheck.reason };
+        }
+
         if (!target.isPlaceSurface) {
           return { allowed: false, reason: "Target surface cannot support placed apparatus" };
         }
@@ -85,6 +109,9 @@ export class InteractionManager {
       return { success: false, action: "pickup", error: validation.reason };
     }
 
+    // If item was mounted, unmount it
+    this.equipmentManager.unmount(objectId);
+
     this.registry.setHeld(objectId, true);
 
     return {
@@ -95,7 +122,7 @@ export class InteractionManager {
   }
 
   /**
-   * Performs the placement of a held item onto a surface.
+   * Performs the placement or mounting of a held item onto a surface or apparatus.
    */
   public place(
     heldItem: HeldItem,
@@ -112,7 +139,21 @@ export class InteractionManager {
       return { success: false, action: "place", error: validation.reason };
     }
 
-    // Offset placement slightly above the contact surface plane (avoid z-fighting or falling through)
+    // Case 1: Mounting onto Burette Stand or apparatus support
+    if (target.id === "stand-burette" || target.metadata?.mountSlots) {
+      const mountResult = this.equipmentManager.mount(heldItem.id, target.id);
+      if (mountResult.success && mountResult.position) {
+        this.registry.updatePosition(heldItem.id, mountResult.position);
+        this.registry.setHeld(heldItem.id, false);
+        return {
+          success: true,
+          action: "place",
+          message: mountResult.message,
+        };
+      }
+    }
+
+    // Case 2: Standard flat horizontal surface placement
     const placeY = surface.position[1] + 0.06;
     const finalPlacementPosition: [number, number, number] = [
       surface.position[0],

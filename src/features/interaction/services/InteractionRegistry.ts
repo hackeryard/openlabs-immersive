@@ -1,4 +1,6 @@
 import { InteractableObject } from "../types";
+import { DEFAULT_EQUIPMENT } from "@/features/inventory/data/defaultEquipment";
+import { DEFAULT_CHEMICALS } from "@/features/inventory/data/defaultChemicals";
 
 export class InteractionRegistry {
   private static instance: InteractionRegistry;
@@ -16,133 +18,77 @@ export class InteractionRegistry {
   }
 
   private initializeDefaultObjects(): void {
-    const defaultObjects: InteractableObject[] = [
-      // 1. Hydrochloric Acid Reagent Bottle
-      {
-        id: "bottle-hcl",
-        name: "Hydrochloric Acid (HCl)",
+    // 1. Register all chemical containers
+    for (const chem of DEFAULT_CHEMICALS) {
+      this.objects.set(chem.id, {
+        id: chem.id,
+        name: chem.name,
         type: "chemical",
-        category: "Acid Reagent",
-        description:
-          "Standardized 0.100 M hydrochloric acid in an amber chemical-resistant borosilicate bottle. Primary titrant for strong acid-base analysis.",
-        position: [-2.6, 1.14, -4.3],
+        category: chem.hazardClass.includes("corrosive") ? "Corrosive Reagent" : "Chemical Reagent",
+        description: `${chem.iupacName} (${chem.chemicalFormula}). CAS: ${chem.casNumber}. Concentration: ${chem.concentration || "N/A"}. Storage: ${chem.storageRequirements}`,
+        position: [...chem.currentPosition],
         isPickable: true,
         isHeld: false,
         maxDistance: 3.5,
         metadata: {
-          formula: "HCl (aq)",
-          concentration: "0.100 M",
-          volume: "250 mL",
-          hazard: "Corrosive • Skin & Eye Irritant",
-          modelType: "bottle-amber",
-          liquidColor: "#e2e8f0",
+          formula: chem.chemicalFormula,
+          concentration: chem.concentration,
+          volume: `${chem.currentVolume} mL / ${chem.maxCapacity} mL`,
+          hazard: chem.ghs.hazardStatements[0] || chem.ghs.signalWord,
+          modelType: chem.modelType,
+          liquidColor: chem.liquidColor,
+          defaultPosition: [...chem.defaultPosition],
+          requiredPPE: chem.requiredPPE,
         },
         actions: [
-          { id: "pickup", type: "pickup", label: "Pick up Bottle", key: "E", enabled: true },
-          { id: "inspect", type: "inspect", label: "Inspect Label", key: "F", enabled: true },
+          { id: "pickup", type: "pickup", label: "Pick up Container", key: "E", enabled: true },
+          { id: "inspect", type: "inspect", label: "Inspect Safety & Specs", key: "F", enabled: true },
         ],
-      },
+      });
+    }
 
-      // 2. Sodium Hydroxide Solution Bottle
-      {
-        id: "bottle-naoh",
-        name: "Sodium Hydroxide (NaOH)",
-        type: "chemical",
-        category: "Base Analyte",
-        description:
-          "Sodium hydroxide solution of unknown concentration prepared for quantitative volumetric standardization against standardized HCl.",
-        position: [-2.9, 1.14, -4.3],
-        isPickable: true,
+    // 2. Register all laboratory equipment
+    for (const eq of DEFAULT_EQUIPMENT) {
+      const isSupportStation = eq.modelType === "burette-stand";
+
+      this.objects.set(eq.id, {
+        id: eq.id,
+        name: eq.name,
+        type: isSupportStation ? "equipment" : "glassware",
+        category: eq.category.replace("_", " ").toUpperCase(),
+        description: eq.description,
+        position: [...eq.currentPosition],
+        isPickable: eq.isPickable,
         isHeld: false,
+        isPlaceSurface: isSupportStation,
         maxDistance: 3.5,
         metadata: {
-          formula: "NaOH (aq)",
-          concentration: "Unknown (~0.08 - 0.12 M)",
-          volume: "250 mL",
-          hazard: "Caustic • Strong Alkaline",
-          modelType: "bottle-clear",
-          liquidColor: "#38bdf8",
+          capacity: eq.capacity,
+          tolerance: eq.tolerance,
+          material: eq.material,
+          cleanliness: eq.cleanliness,
+          modelType: eq.modelType,
+          defaultPosition: [...eq.defaultPosition],
+          mountSlots: eq.mountSlots,
+          isMounted: eq.isMounted,
+          liquidVolume: eq.liquidVolume,
+          maxVolume: eq.maxVolume,
+          stopcockOpen: eq.stopcockOpen,
         },
-        actions: [
-          { id: "pickup", type: "pickup", label: "Pick up Bottle", key: "E", enabled: true },
-          { id: "inspect", type: "inspect", label: "Inspect Label", key: "F", enabled: true },
-        ],
-      },
+        actions: isSupportStation
+          ? [
+              { id: "inspect", type: "inspect", label: "Inspect Apparatus Stand", key: "F", enabled: true },
+              { id: "place", type: "place", label: "Mount / Position Vessel", key: "E", enabled: true },
+            ]
+          : [
+              { id: "pickup", type: "pickup", label: "Pick up Apparatus", key: "E", enabled: true },
+              { id: "inspect", type: "inspect", label: "Inspect Specifications", key: "F", enabled: true },
+            ],
+      });
+    }
 
-      // 3. Phenolphthalein Indicator Bottle
-      {
-        id: "bottle-phenolphthalein",
-        name: "Phenolphthalein Indicator",
-        type: "chemical",
-        category: "pH Indicator",
-        description:
-          "0.1% ethanolic solution of phenolphthalein. Sharp color transition from colorless (pH < 8.2) to vibrant pink (pH 8.2 - 10.0). Ideal for strong acid - strong base equivalence.",
-        position: [-3.2, 1.14, -4.3],
-        isPickable: true,
-        isHeld: false,
-        maxDistance: 3.5,
-        metadata: {
-          formula: "C20H14O4",
-          concentration: "0.1% in Ethanol",
-          volume: "50 mL",
-          hazard: "Flammable Liquid",
-          modelType: "dropper",
-          liquidColor: "#f43f5e",
-        },
-        actions: [
-          { id: "pickup", type: "pickup", label: "Pick up Dropper", key: "E", enabled: true },
-          { id: "inspect", type: "inspect", label: "Inspect Indicator", key: "F", enabled: true },
-        ],
-      },
-
-      // 4. 250mL Conical (Erlenmeyer) Flask
-      {
-        id: "flask-conical-250",
-        name: "250 mL Conical (Erlenmeyer) Flask",
-        type: "glassware",
-        category: "Reaction Vessel",
-        description:
-          "Calibrated borosilicate conical flask designed for manual swirl mixing during dropwise titration without splashing.",
-        position: [-3.4, 0.96, -0.6],
-        isPickable: true,
-        isHeld: false,
-        maxDistance: 3.5,
-        metadata: {
-          capacity: "250 mL",
-          material: "Borosilicate 3.3 Glass",
-          cleanliness: "Sterile & Deionized",
-          modelType: "flask",
-        },
-        actions: [
-          { id: "pickup", type: "pickup", label: "Pick up Flask", key: "E", enabled: true },
-          { id: "inspect", type: "inspect", label: "Inspect Vessel", key: "F", enabled: true },
-        ],
-      },
-
-      // 5. 100mL Glass Beaker
-      {
-        id: "beaker-100",
-        name: "100 mL Borosilicate Beaker",
-        type: "glassware",
-        category: "Transfer Glassware",
-        description:
-          "Graduated laboratory beaker with spout for pouring titrant into the burette with a powder funnel.",
-        position: [-3.8, 0.96, -0.6],
-        isPickable: true,
-        isHeld: false,
-        maxDistance: 3.5,
-        metadata: {
-          capacity: "100 mL",
-          material: "Borosilicate Glass",
-          modelType: "beaker",
-        },
-        actions: [
-          { id: "pickup", type: "pickup", label: "Pick up Beaker", key: "E", enabled: true },
-          { id: "inspect", type: "inspect", label: "Inspect Beaker", key: "F", enabled: true },
-        ],
-      },
-
-      // 6. Central Titration Workbench (Placement Surface & Apparatus Station)
+    // 3. Register stationary lab workstations & facilities
+    const defaultStations: InteractableObject[] = [
       {
         id: "station-titration",
         name: "Central Titration Workbench",
@@ -165,15 +111,13 @@ export class InteractionRegistry {
           { id: "place", type: "place", label: "Place Held Item Here", key: "E", enabled: false },
         ],
       },
-
-      // 7. Secondary Preparation Workbench
       {
         id: "station-prep",
         name: "Analytical Preparation Bench",
         type: "workbench",
         category: "Workstation",
         description:
-          "Secondary bench for reagent preparation, sample dilution, and glassware staging.",
+          "Secondary bench for reagent preparation, sample dilution, and volumetric glassware staging.",
         position: [-3.6, 0.45, -0.6],
         isPickable: false,
         isPlaceSurface: true,
@@ -182,20 +126,20 @@ export class InteractionRegistry {
           "Digital Analytical Balance",
           "Volumetric Transfer Pipettes",
           "Wash Bottle with Deionized Water",
+          "Test Tube Rack with 6 Tubes",
         ],
         actions: [
           { id: "inspect", type: "inspect", label: "Inspect Prep Bench", key: "F", enabled: true },
           { id: "place", type: "place", label: "Place Held Item Here", key: "E", enabled: false },
         ],
       },
-
-      // 8. Reagent Storage Rack
       {
         id: "storage-chemicals",
         name: "Chemical Reagent Rack",
         type: "storage",
         category: "Chemicals",
-        description: "Ventilated chemical storage unit holding acid, base, and indicator solutions.",
+        description:
+          "Ventilated chemical storage unit holding standardized acid, base, and pH indicator solutions.",
         position: [-3.0, 1.1, -4.5],
         isPickable: false,
         isPlaceSurface: true,
@@ -204,14 +148,13 @@ export class InteractionRegistry {
           { id: "inspect", type: "inspect", label: "Browse Chemical Shelf", key: "F", enabled: true },
         ],
       },
-
-      // 9. Equipment Storage Cabinet
       {
         id: "storage-equipment",
         name: "Glassware & Equipment Storage",
         type: "storage",
         category: "Storage",
-        description: "Glass cabinet containing clean volumetric glassware, burettes, and pipettes.",
+        description:
+          "Clean laboratory glass cabinet containing calibrated volumetric apparatus, burettes, and pipettes.",
         position: [3.0, 1.1, -4.5],
         isPickable: false,
         maxDistance: 3.8,
@@ -219,40 +162,38 @@ export class InteractionRegistry {
           { id: "inspect", type: "inspect", label: "Inspect Storage", key: "F", enabled: true },
         ],
       },
-
-      // 10. Washing Station
       {
         id: "station-sink",
         name: "Laboratory Sink & Wash Station",
         type: "facility",
         category: "Facilities",
-        description: "Acid-resistant sink for apparatus cleaning and liquid waste disposal.",
+        description:
+          "Acid-resistant polypropylene sink for apparatus cleaning and liquid waste disposal.",
         position: [-5.3, 0.45, 2.0],
         isPickable: false,
         maxDistance: 3.8,
         actions: [
-          { id: "inspect", type: "inspect", label: "Inspect Sink", key: "F", enabled: true },
+          { id: "inspect", type: "inspect", label: "Inspect Sink & Carboy", key: "F", enabled: true },
         ],
       },
-
-      // 11. Safety Station
       {
         id: "station-safety",
         name: "Emergency Eyewash & Safety Post",
         type: "facility",
         category: "Safety",
-        description: "Emergency eyewash station and safety guidelines post.",
+        description:
+          "Essential laboratory safety station with emergency eyewash, safety goggles dispenser, nitrile gloves, and lab coats.",
         position: [5.4, 1.0, 3.2],
         isPickable: false,
         maxDistance: 3.8,
         actions: [
-          { id: "inspect", type: "inspect", label: "Review Safety Guidelines", key: "F", enabled: true },
+          { id: "inspect", type: "inspect", label: "Access PPE Station", key: "F", enabled: true },
         ],
       },
     ];
 
-    for (const obj of defaultObjects) {
-      this.objects.set(obj.id, obj);
+    for (const station of defaultStations) {
+      this.objects.set(station.id, station);
     }
   }
 

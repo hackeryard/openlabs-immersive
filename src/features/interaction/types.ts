@@ -42,12 +42,26 @@ export interface InteractableObject {
   actions: InteractionAction[];
 }
 
+export type HeldModelType =
+  | "bottle-amber"
+  | "bottle-clear"
+  | "dropper"
+  | "flask"
+  | "beaker"
+  | "burette"
+  | "cylinder"
+  | "pipette"
+  | "stir-rod"
+  | "wash-bottle"
+  | "burette-stand"
+  | "test-tubes";
+
 export interface HeldItem {
   id: string;
   name: string;
   type: InteractableType;
   category: string;
-  modelType: "bottle-amber" | "bottle-clear" | "dropper" | "flask" | "beaker";
+  modelType: HeldModelType;
   color?: string;
   liquidColor?: string;
   metadata?: Record<string, any>;
