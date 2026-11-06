@@ -6,6 +6,7 @@ import { Physics } from "@react-three/rapier";
 import { useRuntimeStore } from "../store/useRuntimeStore";
 import { LaboratoryEnvironment } from "@/features/world/components/LaboratoryEnvironment";
 import { FirstPersonPlayer } from "@/features/player/components/FirstPersonPlayer";
+import { LaboratoryItemsLayer } from "@/features/interaction/components/LaboratoryItemsLayer";
 import { GameHUD } from "@/components/game-hud/GameHUD";
 
 // Internal FPS meter component inside R3F canvas
@@ -33,7 +34,6 @@ export function ImmersiveRuntime() {
   const graphicsQuality = useRuntimeStore((s) => s.graphicsQuality);
   const setContextLost = useRuntimeStore((s) => s.setContextLost);
   const setPointerLocked = useRuntimeStore((s) => s.setPointerLocked);
-  const activeInspection = useRuntimeStore((s) => s.activeInspection);
 
   // Sync pointerlock status with zustand store
   useEffect(() => {
@@ -50,7 +50,6 @@ export function ImmersiveRuntime() {
 
   // Request pointer lock on viewport click
   const handleLockPointer = useCallback(() => {
-    if (activeInspection) return;
     if (containerRef.current) {
       try {
         containerRef.current.requestPointerLock();
@@ -58,7 +57,7 @@ export function ImmersiveRuntime() {
         console.warn("[Runtime] Could not lock pointer:", err);
       }
     }
-  }, [activeInspection]);
+  }, []);
 
   return (
     <div
@@ -68,7 +67,7 @@ export function ImmersiveRuntime() {
       {/* 2D HUD, Quality Controls, Reticle, and Modals */}
       <GameHUD onLockPointer={handleLockPointer} />
 
-      {/* 3D WebGL Canvas - clicking anywhere re-engages FPS lock */}
+      {/* 3D WebGL Canvas - clicking re-engages FPS lock */}
       <div
         className="h-full w-full cursor-crosshair"
         onClick={handleLockPointer}
@@ -114,7 +113,10 @@ export function ImmersiveRuntime() {
               {/* 12m x 10m Laboratory Greybox Environment */}
               <LaboratoryEnvironment />
 
-              {/* First-Person Controller: Locked by default, freed while holding Esc/Alt */}
+              {/* Physical Laboratory Reagents, Flasks, & Beakers */}
+              <LaboratoryItemsLayer />
+
+              {/* First-Person Controller with pickup/place interaction */}
               <FirstPersonPlayer initialPosition={[0, 1.0, 3.2]} />
             </Physics>
 

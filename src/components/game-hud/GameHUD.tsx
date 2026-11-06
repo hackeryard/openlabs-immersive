@@ -2,15 +2,19 @@
 
 import React, { useEffect } from "react";
 import { useRuntimeStore, GraphicsQuality } from "@/features/runtime/store/useRuntimeStore";
+import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
 import {
   CheckCircle2,
   X,
   Sliders,
   ShieldAlert,
   PackageCheck,
-  MousePointer2,
   Lock,
-  Unlock
+  Unlock,
+  Hand,
+  FlaskConical,
+  AlertTriangle,
+  Info
 } from "lucide-react";
 
 interface GameHUDProps {
@@ -19,15 +23,34 @@ interface GameHUDProps {
 
 export function GameHUD({ onLockPointer }: GameHUDProps) {
   const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
-  const isHoldingFreeKey = useRuntimeStore((s) => s.isHoldingFreeKey);
-  const targetedObject = useRuntimeStore((s) => s.targetedObject);
-  const activeInspection = useRuntimeStore((s) => s.activeInspection);
-  const closeInspection = useRuntimeStore((s) => s.closeInspection);
-  const openInspection = useRuntimeStore((s) => s.openInspection);
   const graphicsQuality = useRuntimeStore((s) => s.graphicsQuality);
   const setGraphicsQuality = useRuntimeStore((s) => s.setGraphicsQuality);
   const isContextLost = useRuntimeStore((s) => s.isContextLost);
   const fps = useRuntimeStore((s) => s.fps);
+
+  const targetedObject = useInteractionStore((s) => s.targetedObject);
+  const targetedSurface = useInteractionStore((s) => s.targetedSurface);
+  const heldItem = useInteractionStore((s) => s.heldItem);
+  const inspectedObject = useInteractionStore((s) => s.inspectedObject);
+  const closeInspection = useInteractionStore((s) => s.closeInspection);
+  const notification = useInteractionStore((s) => s.notification);
+  const pickup = useInteractionStore((s) => s.pickup);
+  const placeHeldItem = useInteractionStore((s) => s.placeHeldItem);
+  const inspect = useInteractionStore((s) => s.inspect);
+
+  // Esc key listener for modal closing
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && useInteractionStore.getState().inspectedObject) {
+        useInteractionStore.getState().closeInspection();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-hidden">
@@ -89,51 +112,141 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       </div>
 
       {/* =========================================================================
-          CENTER RETICLE & INTERACTION PROMPT
+          NOTIFICATION TOAST (Pops on Pickup / Place / Action)
+          ========================================================================= */}
+      {notification && (
+        <div className="pointer-events-none absolute top-16 inset-x-0 flex justify-center z-40 animate-in fade-in slide-in-from-top-3 duration-200">
+          <div className="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold text-sky-300 shadow-xl backdrop-blur-md">
+            <Info className="h-4 w-4 text-sky-400" />
+            <span>{notification}</span>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          CENTER RETICLE & CONTEXTUAL INTERACTION PROMPT
           ========================================================================= */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
         <div
           className={`relative transition-all duration-200 ${
-            targetedObject
+            targetedObject || (heldItem && targetedSurface)
               ? "h-5 w-5 rounded-full border-2 border-emerald-400 bg-emerald-400/25 scale-125 shadow-lg shadow-emerald-500/30"
               : "h-2 w-2 rounded-full bg-white/70 shadow-sm"
           }`}
         >
-          {targetedObject && (
+          {(targetedObject || (heldItem && targetedSurface)) && (
             <div className="absolute -inset-1 animate-ping rounded-full border border-emerald-400/60" />
           )}
         </div>
 
-        {/* Prompt Card Floating Directly Under Crosshair */}
-        {targetedObject && !activeInspection && (
+        {/* Dynamic Action Prompt Card */}
+        {!inspectedObject && (
           <div className="absolute top-[56%] flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 pointer-events-auto">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                openInspection(targetedObject);
-              }}
-              className="flex items-center gap-3 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
-                E
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-white flex items-center gap-1.5">
-                  <span>{targetedObject.actionPrompt || "Inspect Station"}</span>
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  <span className="text-emerald-400 font-medium">{targetedObject.name}</span> • {targetedObject.distance}m
-                </p>
+            {/* Condition 1: Holding an item and targeting a valid placement surface */}
+            {heldItem && targetedSurface && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  placeHeldItem();
+                }}
+                className="flex items-center gap-3 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                  E
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-white">
+                    Place <span className="text-emerald-400">{heldItem.name}</span>
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Surface: {targetedSurface.surfaceName}
+                  </p>
+                </div>
+              </button>
+            )}
+
+            {/* Condition 2: Targeting an item or station without placement mode */}
+            {targetedObject && (!heldItem || !targetedSurface) && (
+              <div className="flex items-center gap-2">
+                {/* Pick up button (if pickable) */}
+                {targetedObject.isPickable && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!heldItem) pickup(targetedObject.id);
+                    }}
+                    disabled={Boolean(heldItem)}
+                    className={`flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 shadow-2xl backdrop-blur-md transition text-left ${
+                      heldItem
+                        ? "border-slate-800 bg-slate-950/60 opacity-60 cursor-not-allowed"
+                        : "border-emerald-500/50 bg-slate-950/90 hover:bg-slate-900 hover:border-emerald-400 cursor-pointer"
+                    }`}
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        {heldItem ? "Hands Full" : "Pick up"}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        <span className="text-emerald-400 font-medium">{targetedObject.name}</span> • {targetedObject.distance}m
+                      </p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Inspect button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    inspect(targetedObject);
+                  }}
+                  className="flex items-center gap-2 rounded-2xl border border-sky-500/40 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                    F
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-white">Inspect</p>
+                    {!targetedObject.isPickable && (
+                      <p className="text-[11px] text-slate-400">
+                        <span className="text-sky-400 font-medium">{targetedObject.name}</span>
+                      </p>
+                    )}
+                  </div>
+                </button>
               </div>
-            </button>
+            )}
           </div>
         )}
       </div>
 
       {/* =========================================================================
-          STATION INSPECTION MODAL (Opens on 'E' or Click)
+          ACTIVE HELD ITEM HUD SLOT (Bottom-Right)
           ========================================================================= */}
-      {activeInspection && (
+      {heldItem && (
+        <div className="pointer-events-auto absolute bottom-20 right-6 z-30 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="flex items-center gap-3 rounded-2xl border border-sky-500/40 bg-slate-950/90 p-3 shadow-2xl backdrop-blur-md">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
+              <Hand className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">
+                Carrying in Hand
+              </p>
+              <p className="text-xs font-bold text-white max-w-[160px] truncate">
+                {heldItem.name}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          DETAILED OBJECT INSPECTION MODAL (Opens on 'F' or Inspect Click)
+          ========================================================================= */}
+      {inspectedObject && (
         <div
           className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-150"
           onClick={(e) => e.stopPropagation()}
@@ -144,10 +257,10 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-semibold text-sky-400">
                   <PackageCheck className="h-3.5 w-3.5" />
-                  <span>{activeInspection.category || "Station"}</span>
+                  <span>{inspectedObject.category}</span>
                 </div>
                 <h3 className="mt-2 text-xl font-bold text-white">
-                  {activeInspection.name}
+                  {inspectedObject.name}
                 </h3>
               </div>
               <button
@@ -165,20 +278,69 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
             {/* Modal Body */}
             <div className="mt-4 space-y-4">
               <p className="text-sm text-slate-300 leading-relaxed">
-                {activeInspection.description ||
-                  "Standard scientific equipment prepared for volumetric analytical experiments."}
+                {inspectedObject.description}
               </p>
 
-              {activeInspection.items && activeInspection.items.length > 0 && (
+              {/* Chemical / Equipment Metadata Specification Grid */}
+              {inspectedObject.metadata && (
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {inspectedObject.metadata.formula && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Formula</span>
+                      <span className="text-sm font-semibold text-sky-400 font-mono">
+                        {inspectedObject.metadata.formula}
+                      </span>
+                    </div>
+                  )}
+
+                  {inspectedObject.metadata.concentration && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Concentration</span>
+                      <span className="text-sm font-semibold text-emerald-400 font-mono">
+                        {inspectedObject.metadata.concentration}
+                      </span>
+                    </div>
+                  )}
+
+                  {inspectedObject.metadata.volume && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Volume</span>
+                      <span className="text-sm font-semibold text-slate-200 font-mono">
+                        {inspectedObject.metadata.volume}
+                      </span>
+                    </div>
+                  )}
+
+                  {inspectedObject.metadata.capacity && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <span className="text-[10px] text-slate-400 block font-mono">Capacity</span>
+                      <span className="text-sm font-semibold text-slate-200 font-mono">
+                        {inspectedObject.metadata.capacity}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Hazard Banner */}
+              {inspectedObject.metadata?.hazard && (
+                <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+                  <AlertTriangle className="h-4 w-4 flex-shrink-0 text-amber-400" />
+                  <span><strong>Safety Notice:</strong> {inspectedObject.metadata.hazard}</span>
+                </div>
+              )}
+
+              {/* Station Apparatus List */}
+              {inspectedObject.items && inspectedObject.items.length > 0 && (
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Station Contents & Apparatus
                   </h4>
-                  <ul className="mt-2 space-y-2">
-                    {activeInspection.items.map((item, idx) => (
+                  <ul className="mt-2 space-y-1.5">
+                    {inspectedObject.items.map((item, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5 text-xs text-slate-200"
+                        className="flex items-start gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 p-2 text-xs text-slate-200"
                       >
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 text-emerald-400 flex-shrink-0" />
                         <span>{item}</span>
@@ -190,27 +352,34 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
             </div>
 
             {/* Modal Actions */}
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-800 pt-4">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeInspection();
-                  onLockPointer();
-                }}
-                className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition"
-              >
-                Close Station
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeInspection();
-                  onLockPointer();
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition shadow"
-              >
-                <span>Return to Laboratory</span>
-              </button>
+            <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4">
+              {inspectedObject.isPickable && !heldItem ? (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    pickup(inspectedObject.id);
+                    closeInspection();
+                    onLockPointer();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition shadow"
+                >
+                  <Hand className="h-3.5 w-3.5" />
+                  <span>Pick up Item</span>
+                </button>
+              ) : <div />}
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeInspection();
+                    onLockPointer();
+                  }}
+                  className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                >
+                  Close [Esc]
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -227,7 +396,9 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span>•</span>
           <span><strong className="text-white">Shift</strong> Sprint</span>
           <span>•</span>
-          <span><strong className="text-white">E</strong> Inspect Station</span>
+          <span><strong className="text-emerald-400">E</strong> Pick up / Place</span>
+          <span>•</span>
+          <span><strong className="text-sky-400">F</strong> Inspect</span>
           <span>•</span>
           <span className="text-amber-300"><strong className="text-white">Hold Esc</strong> Free Cursor</span>
         </div>

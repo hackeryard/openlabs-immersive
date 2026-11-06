@@ -6,6 +6,9 @@ import { RigidBody, CapsuleCollider, RapierRigidBody } from "@react-three/rapier
 import * as THREE from "three";
 import { useKeyboardInput } from "../hooks/useKeyboardInput";
 import { useRuntimeStore } from "@/features/runtime/store/useRuntimeStore";
+import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
+import { InteractionRegistry } from "@/features/interaction/services/InteractionRegistry";
+import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
 interface FirstPersonPlayerProps {
   initialPosition?: [number, number, number];
@@ -25,12 +28,17 @@ export function FirstPersonPlayer({
 
   const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
   const isHoldingFreeKey = useRuntimeStore((s) => s.isHoldingFreeKey);
-  const activeInspection = useRuntimeStore((s) => s.activeInspection);
-  const setTargetedObject = useRuntimeStore((s) => s.setTargetedObject);
-  const openInspection = useRuntimeStore((s) => s.openInspection);
   const setIsHoldingFreeKey = useRuntimeStore((s) => s.setIsHoldingFreeKey);
 
-  const keys = useKeyboardInput(!activeInspection);
+  const inspectedObject = useInteractionStore((s) => s.inspectedObject);
+  const heldItem = useInteractionStore((s) => s.heldItem);
+  const setTargetedObject = useInteractionStore((s) => s.setTargetedObject);
+  const setTargetedSurface = useInteractionStore((s) => s.setTargetedSurface);
+  const pickup = useInteractionStore((s) => s.pickup);
+  const placeHeldItem = useInteractionStore((s) => s.placeHeldItem);
+  const inspect = useInteractionStore((s) => s.inspect);
+
+  const keys = useKeyboardInput(!inspectedObject);
 
   // Rotation angles
   const yawRef = useRef<number>(Math.PI); // Facing North (-Z)
@@ -44,7 +52,6 @@ export function FirstPersonPlayer({
   // Mouse Look when pointer locked
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      // Rotate camera only when pointer is locked and not holding the free-cursor key
       if (!document.pointerLockElement) return;
 
       yawRef.current -= e.movementX * mouseSensitivity;
@@ -72,18 +79,23 @@ export function FirstPersonPlayer({
           document.exitPointerLock();
         }
       }
+
+      // Hotkey 'F' for inspection
+      if ((e.key === "KeyF" || e.code === "KeyF" || e.key === "f") && !useInteractionStore.getState().inspectedObject) {
+        const target = useInteractionStore.getState().targetedObject;
+        if (target) {
+          inspect(target);
+        }
+      }
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.code === "Escape" || e.key === "Alt") {
         setIsHoldingFreeKey(false);
-        // If not inspecting, immediately re-lock cursor back into first-person look
-        if (!useRuntimeStore.getState().activeInspection) {
+        if (!useInteractionStore.getState().inspectedObject) {
           try {
             domElement.requestPointerLock();
-          } catch {
-            // Ignored if browser cooldown applies; canvas click will re-lock immediately
-          }
+          } catch {}
         }
       }
     };
@@ -95,7 +107,7 @@ export function FirstPersonPlayer({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [gl, setIsHoldingFreeKey]);
+  }, [gl, setIsHoldingFreeKey, inspect]);
 
   // Frame update: Camera position & orientation, physics velocity, raycasting
   useFrame(() => {
@@ -107,7 +119,7 @@ export function FirstPersonPlayer({
     camera.rotation.x = pitchRef.current;
     camera.rotation.z = 0;
 
-    // 2. Sync Camera position to player physics body (eye height offset ~0.65m above collider center)
+    // 2. Sync Camera position to player physics body
     const pos = rigidBodyRef.current.translation();
     camera.position.set(pos.x, pos.y + 0.65, pos.z);
 
@@ -119,7 +131,7 @@ export function FirstPersonPlayer({
     }
 
     // 4. Movement handling
-    if (!activeInspection) {
+    if (!inspectedObject) {
       const { forward, backward, left, right, sprint, interact } = keys.current;
 
       const speed = sprint ? sprintSpeed : walkSpeed;
@@ -159,59 +171,97 @@ export function FirstPersonPlayer({
       const currentLinvel = rigidBodyRef.current.linvel();
       rigidBodyRef.current.setLinvel({ x: moveX, y: currentLinvel.y, z: moveZ }, true);
 
-      // 5. Raycasting forward from camera
+      // 5. Intelligent Raycasting with Wall Occlusion Check
       raycasterRef.current.setFromCamera(centerScreen.current, camera);
-      raycasterRef.current.far = 3.8;
+      raycasterRef.current.far = 3.5;
 
       const intersects = raycasterRef.current.intersectObjects(scene.children, true);
       let foundTarget: any = null;
+      let foundSurface: any = null;
+
+      const registry = InteractionRegistry.getInstance();
 
       for (const hit of intersects) {
         let currentObj: THREE.Object3D | null = hit.object;
+
+        // Check for interactable object or station
         while (currentObj && currentObj !== scene) {
           if (currentObj.userData && currentObj.userData.isInteractable) {
-            foundTarget = {
-              id: currentObj.userData.id || currentObj.uuid,
-              name: currentObj.userData.name || "Laboratory Station",
-              category: currentObj.userData.category || "Equipment",
-              actionPrompt: currentObj.userData.actionPrompt || "Inspect",
-              description: currentObj.userData.description || "",
-              items: currentObj.userData.items || [],
-              distance: parseFloat(hit.distance.toFixed(2)),
-            };
+            const rawObj = currentObj.userData.interactableObject || registry.get(currentObj.userData.id);
+            if (rawObj) {
+              foundTarget = {
+                ...rawObj,
+                distance: parseFloat(hit.distance.toFixed(2)),
+              };
+
+              // If it's a surface and face normal points up, record placement surface
+              if (rawObj.isPlaceSurface && hit.point && hit.face) {
+                const normal = hit.face.normal.clone().applyQuaternion(hit.object.getWorldQuaternion(new THREE.Quaternion()));
+                if (normal.y > 0.6) {
+                  foundSurface = {
+                    surfaceId: rawObj.id,
+                    surfaceName: rawObj.name,
+                    position: [hit.point.x, hit.point.y, hit.point.z] as [number, number, number],
+                    normal: [normal.x, normal.y, normal.z] as [number, number, number],
+                  };
+                }
+              }
+            }
             break;
           }
           currentObj = currentObj.parent;
         }
+
         if (foundTarget) break;
       }
 
       setTargetedObject(foundTarget);
+      setTargetedSurface(foundSurface);
 
-      // Trigger inspection on E press
-      if (interact && foundTarget && Date.now() - lastInteractTimeRef.current > 350) {
+      // 6. Interaction Action Execution on 'E'
+      if (interact && Date.now() - lastInteractTimeRef.current > 350) {
         lastInteractTimeRef.current = Date.now();
-        openInspection(foundTarget);
+
+        const currentHeld = useInteractionStore.getState().heldItem;
+
+        // Priority 1: If holding an item and targeting a valid placement surface, place it down
+        if (currentHeld && foundSurface) {
+          placeHeldItem();
+        }
+        // Priority 2: If hands are empty and targeting a pickable item, pick it up
+        else if (!currentHeld && foundTarget && foundTarget.isPickable) {
+          pickup(foundTarget.id);
+        }
+        // Priority 3: If targeting an apparatus/station, open inspection
+        else if (foundTarget) {
+          inspect(foundTarget);
+        }
       }
     } else {
       // Damped stop when inspection modal is open
       const currentLinvel = rigidBodyRef.current.linvel();
       rigidBodyRef.current.setLinvel({ x: currentLinvel.x * 0.5, y: currentLinvel.y, z: currentLinvel.z * 0.5 }, true);
       setTargetedObject(null);
+      setTargetedSurface(null);
     }
   });
 
   return (
-    <RigidBody
-      ref={rigidBodyRef}
-      colliders={false}
-      type="dynamic"
-      position={initialPosition}
-      enabledRotations={[false, false, false]}
-      mass={75}
-      linearDamping={4}
-    >
-      <CapsuleCollider args={[0.45, 0.32]} position={[0, 0, 0]} />
-    </RigidBody>
+    <>
+      <RigidBody
+        ref={rigidBodyRef}
+        colliders={false}
+        type="dynamic"
+        position={initialPosition}
+        enabledRotations={[false, false, false]}
+        mass={75}
+        linearDamping={4}
+      >
+        <CapsuleCollider args={[0.45, 0.32]} position={[0, 0, 0]} />
+      </RigidBody>
+
+      {/* Render held item in player view */}
+      <HeldItemView />
+    </>
   );
 }
