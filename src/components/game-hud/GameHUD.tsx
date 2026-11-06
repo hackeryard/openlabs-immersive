@@ -7,6 +7,11 @@ import { useInventoryStore } from "@/features/inventory/store/useInventoryStore"
 import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
 import { SafetyStationModal } from "@/features/inventory/components/SafetyStationModal";
 import { InventoryDrawer } from "@/features/inventory/components/InventoryDrawer";
+import { useTitrationStore } from "@/features/titration/store/useTitrationStore";
+import { TitrationGuideHUD } from "@/features/titration/components/TitrationGuideHUD";
+import { BuretteMeniscusReaderModal } from "@/features/titration/components/BuretteMeniscusReaderModal";
+import { CalculationWorkbenchModal } from "@/features/titration/components/CalculationWorkbenchModal";
+import { ExperimentReportModal } from "@/features/titration/components/ExperimentReportModal";
 import {
   CheckCircle2,
   X,
@@ -29,6 +34,9 @@ import {
   Play,
   Pause,
   Award,
+  Eye,
+  Calculator,
+  BookOpen,
 } from "lucide-react";
 
 interface GameHUDProps {
@@ -71,9 +79,27 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   const fillBuretteWithTitrant = useSimulationStore((s) => s.fillBuretteWithTitrant);
   const experimentState = useSimulationStore((s) => s.experimentState);
 
-  // Esc key listener for modal closing
+  // Titration Phase 6 Store Hooks
+  const isGuideOpen = useTitrationStore((s) => s.isGuideOpen);
+  const toggleGuide = useTitrationStore((s) => s.toggleGuide);
+  const isMeniscusModalOpen = useTitrationStore((s) => s.isMeniscusModalOpen);
+  const openMeniscusReader = useTitrationStore((s) => s.openMeniscusReader);
+  const closeMeniscusReader = useTitrationStore((s) => s.closeMeniscusReader);
+  const isCalculationModalOpen = useTitrationStore((s) => s.isCalculationModalOpen);
+  const openCalculationModal = useTitrationStore((s) => s.openCalculationModal);
+  const closeCalculationModal = useTitrationStore((s) => s.closeCalculationModal);
+  const isReportModalOpen = useTitrationStore((s) => s.isReportModalOpen);
+  const openReportModal = useTitrationStore((s) => s.openReportModal);
+  const closeReportModal = useTitrationStore((s) => s.closeReportModal);
+  const titrationCurrentStep = useTitrationStore((s) => s.currentStep);
+  const finalReport = useTitrationStore((s) => s.finalReport);
+
+  // Esc key and shortcut listener for modals
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      const isInputFocused = activeTag === "input" || activeTag === "textarea";
+
       if (e.key === "Escape") {
         if (useInteractionStore.getState().inspectedObject) {
           useInteractionStore.getState().closeInspection();
@@ -84,6 +110,29 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
         if (useInventoryStore.getState().isInventoryOpen) {
           useInventoryStore.getState().setInventoryOpen(false);
         }
+        if (useTitrationStore.getState().isMeniscusModalOpen) {
+          useTitrationStore.getState().closeMeniscusReader();
+        }
+        if (useTitrationStore.getState().isCalculationModalOpen) {
+          useTitrationStore.getState().closeCalculationModal();
+        }
+        if (useTitrationStore.getState().isReportModalOpen) {
+          useTitrationStore.getState().closeReportModal();
+        }
+      }
+
+      if (!isInputFocused) {
+        if (e.key === "g" || e.key === "G") {
+          useTitrationStore.getState().toggleGuide();
+        } else if (e.key === "m" || e.key === "M") {
+          const type =
+            useTitrationStore.getState().currentStep.step === "final_reading"
+              ? "final"
+              : "initial";
+          useTitrationStore.getState().openMeniscusReader(type);
+        } else if (e.key === "c" || e.key === "C") {
+          useTitrationStore.getState().openCalculationModal();
+        }
       }
     };
 
@@ -93,7 +142,13 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
     };
   }, []);
 
-  const anyModalOpen = Boolean(inspectedObject) || isSafetyModalOpen || isInventoryOpen;
+  const anyModalOpen =
+    Boolean(inspectedObject) ||
+    isSafetyModalOpen ||
+    isInventoryOpen ||
+    isMeniscusModalOpen ||
+    isCalculationModalOpen ||
+    isReportModalOpen;
 
   // Determine contextual action message
   const isHoldingBurette = heldItem?.id === "burette-50" || heldItem?.modelType === "burette";
@@ -171,24 +226,76 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
             <FlaskConical className="h-3.5 w-3.5 text-sky-400" />
             <span className="text-slate-400">Step:</span>
             <span className="font-semibold text-emerald-400">
-              {experimentState.currentStep === "equip_ppe" && "1. Equip Safety PPE"}
-              {experimentState.currentStep === "setup_apparatus" && "2. Assemble Burette & Flask"}
-              {experimentState.currentStep === "pipette_analyte" && "3. Pipette 25 mL NaOH"}
-              {experimentState.currentStep === "add_indicator" && "4. Add Phenolphthalein"}
-              {experimentState.currentStep === "fill_burette" && "5. Fill Burette with HCl"}
-              {experimentState.currentStep === "perform_titration" && "6. Titrate Dropwise [E] / [T]"}
-              {experimentState.currentStep === "record_readings" && "7. Equivalence Reached!"}
-              {experimentState.currentStep === "calculate_concentration" && "8. Calculate Concentration"}
-              {experimentState.currentStep === "completed" && "Completed"}
+              {titrationCurrentStep.title}
             </span>
           </div>
         </div>
 
-        {/* Right: Inventory button, Cursor status & Graphics switcher */}
+        {/* Right: Titration Tools, Inventory, Cursor status & Graphics switcher */}
         <div
           className="pointer-events-auto flex items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Titration Guide Button [G] */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleGuide();
+            }}
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold backdrop-blur shadow-md transition ${
+              isGuideOpen
+                ? "border-sky-500/60 bg-sky-950/80 text-sky-300"
+                : "border-slate-800 bg-slate-950/80 text-slate-400 hover:text-white"
+            }`}
+            title="Toggle Titration Protocol Guide [G]"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-sky-400" />
+            <span>Guide [G]</span>
+          </button>
+
+          {/* Meniscus Magnifier Button [M] */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              openMeniscusReader(
+                titrationCurrentStep.step === "final_reading" ? "final" : "initial"
+              );
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-sky-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
+            title="Open Class A Meniscus Reader [M]"
+          >
+            <Eye className="h-3.5 w-3.5 text-sky-400" />
+            <span>Meniscus [M]</span>
+          </button>
+
+          {/* Stoichiometry Workbench Button [C] */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              openCalculationModal();
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
+            title="Open Concentration Calculation Workbench [C]"
+          >
+            <Calculator className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Workbench [C]</span>
+          </button>
+
+          {/* Report Button (if experiment completed or has report) */}
+          {finalReport && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                openReportModal();
+              }}
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-950/80 px-3 py-1.5 text-xs font-bold text-amber-300 backdrop-blur shadow-md hover:bg-amber-900 transition"
+              title="View Experiment Certification & Report"
+            >
+              <Award className="h-3.5 w-3.5 text-amber-400" />
+              <span>Report</span>
+            </button>
+          )}
+
           {/* Inventory Drawer Button */}
           <button
             onClick={(e) => {
@@ -447,6 +554,24 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                       <div>
                         <p className="text-xs font-semibold text-white">Stopcock Valve</p>
                         <p className="text-[11px] text-sky-300">{isStopcockOpen ? "OPEN (Flowing)" : "CLOSED"}</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openMeniscusReader(
+                          titrationCurrentStep.step === "final_reading" ? "final" : "initial"
+                        );
+                      }}
+                      className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                        M
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-white">Meniscus Reader</p>
+                        <p className="text-[11px] text-sky-300">Class A View</p>
                       </div>
                     </button>
                   </div>
@@ -717,6 +842,39 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
         </div>
       )}
 
+      {/* Titration Phase 6: Step-by-Step Guidance Card */}
+      <TitrationGuideHUD />
+
+      {/* Titration Phase 6: Burette Parallax Meniscus Reader Modal */}
+      {isMeniscusModalOpen && (
+        <BuretteMeniscusReaderModal
+          onClose={() => {
+            closeMeniscusReader();
+            onLockPointer();
+          }}
+        />
+      )}
+
+      {/* Titration Phase 6: Stoichiometric Concentration Calculation Workbench */}
+      {isCalculationModalOpen && (
+        <CalculationWorkbenchModal
+          onClose={() => {
+            closeCalculationModal();
+            onLockPointer();
+          }}
+        />
+      )}
+
+      {/* Titration Phase 6: Official Laboratory Certification & Titration Report */}
+      {isReportModalOpen && (
+        <ExperimentReportModal
+          onClose={() => {
+            closeReportModal();
+            onLockPointer();
+          }}
+        />
+      )}
+
       {/* Safety Station & PPE Modal */}
       {isSafetyModalOpen && (
         <SafetyStationModal
@@ -748,13 +906,19 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span>•</span>
           <span><strong className="text-white">Shift</strong> Sprint</span>
           <span>•</span>
-          <span><strong className="text-emerald-400">E</strong> Pick up / Mount</span>
+          <span><strong className="text-emerald-400">E</strong> Action / Pick</span>
           <span>•</span>
           <span><strong className="text-sky-400">F</strong> Inspect</span>
           <span>•</span>
           <span><strong className="text-sky-400">R</strong> Rotate</span>
           <span>•</span>
           <span><strong className="text-sky-400">I</strong> Inventory</span>
+          <span>•</span>
+          <span><strong className="text-sky-400">G</strong> Guide</span>
+          <span>•</span>
+          <span><strong className="text-sky-400">M</strong> Meniscus</span>
+          <span>•</span>
+          <span><strong className="text-emerald-400">C</strong> Workbench</span>
           <span>•</span>
           <span><strong className="text-emerald-400">T</strong> Stopcock</span>
           <span>•</span>

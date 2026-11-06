@@ -4,6 +4,7 @@ import { EquipmentEngine } from "../engines/EquipmentEngine";
 import { LiquidTransferEngine } from "../engines/LiquidTransferEngine";
 import { ObservationEngine } from "../engines/ObservationEngine";
 import { ExperimentEngine, TitrationExperimentState } from "../engines/ExperimentEngine";
+import { TitrationWorkflowManager } from "@/features/titration/services/TitrationWorkflowManager";
 
 interface SimulationStoreState {
   // Vessel state snapshots
@@ -61,6 +62,12 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => {
 
     dispenseBurette: (volumeML = 0.05) => {
       const res = experiment.dispenseTitrant(volumeML);
+      if (res.success) {
+        TitrationWorkflowManager.getInstance().logPHPoint(
+          experiment.getState().titrantDispensedML,
+          res.newPH
+        );
+      }
       get().syncState();
       return res.success;
     },
