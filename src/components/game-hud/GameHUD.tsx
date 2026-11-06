@@ -466,11 +466,14 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 )}
 
                 {/* Add Indicator Action Shortcut */}
-                {heldItem?.id === "bottle-phenolphthalein" && targetedObject.id === "flask-conical-250" && (
+                {heldItem?.id === "bottle-phenolphthalein" && (targetedObject.id === "flask-conical-250" || targetedObject.id === "stand-burette") && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       addIndicatorToFlask("phenolphthalein");
+                      if (titrationCurrentStep.step === "add_indicator") {
+                        useTitrationStore.getState().advanceStep();
+                      }
                     }}
                     className="flex items-center gap-2 rounded-2xl border border-pink-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-pink-400 text-left cursor-pointer"
                   >
@@ -485,11 +488,14 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                 )}
 
                 {/* Pipette Delivery Shortcut */}
-                {heldItem?.id === "pipette-25" && targetedObject.id === "flask-conical-250" && (
+                {(heldItem?.id === "pipette-25" || heldItem?.id === "bottle-naoh") && (targetedObject.id === "flask-conical-250" || targetedObject.id === "stand-burette") && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       pipetteAnalyteToFlask();
+                      if (titrationCurrentStep.step === "pipette_analyte") {
+                        useTitrationStore.getState().advanceStep();
+                      }
                     }}
                     className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
                   >
@@ -509,6 +515,9 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                     onClick={(e) => {
                       e.stopPropagation();
                       fillBuretteWithTitrant();
+                      if (titrationCurrentStep.step === "fill_burette") {
+                        useTitrationStore.getState().advanceStep();
+                      }
                     }}
                     className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
                   >
@@ -529,6 +538,10 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                       onClick={(e) => {
                         e.stopPropagation();
                         dispenseBurette(0.05);
+                        const flaskMix = vesselMixtures["flask-conical-250"];
+                        if (flaskMix && flaskMix.pH <= 8.4 && titrationCurrentStep.step === "titrate_endpoint") {
+                          useTitrationStore.getState().advanceStep();
+                        }
                       }}
                       className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
                     >

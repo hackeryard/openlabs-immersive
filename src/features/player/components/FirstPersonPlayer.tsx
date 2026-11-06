@@ -11,6 +11,9 @@ import { useInventoryStore } from "@/features/inventory/store/useInventoryStore"
 import { InteractionRegistry } from "@/features/interaction/services/InteractionRegistry";
 import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
+import { EquipmentManager } from "@/features/inventory/services/EquipmentManager";
+import { EquipmentEngine } from "@/features/simulation/engines/EquipmentEngine";
+import { useTitrationStore } from "@/features/titration/store/useTitrationStore";
 
 interface FirstPersonPlayerProps {
   initialPosition?: [number, number, number];
@@ -273,25 +276,99 @@ export function FirstPersonPlayer({
         lastInteractTimeRef.current = Date.now();
 
         const currentHeld = useInteractionStore.getState().heldItem;
+        const eqManager = EquipmentManager.getInstance();
+        const titrationState = useTitrationStore.getState();
+        const simState = useSimulationStore.getState();
 
-        // Priority 1: If holding an item and targeting a valid placement surface, place it down
-        if (currentHeld && foundSurface) {
-          placeHeldItem();
-        }
-        // Priority 2: If hands are empty and targeting a pickable item, pick it up
-        else if (!currentHeld && foundTarget && foundTarget.isPickable) {
-          pickup(foundTarget.id);
-        }
-        // Priority 3: If targeting safety station, open safety modal
-        else if (foundTarget && foundTarget.id === "station-safety") {
+        const isTargetingStand = foundTarget?.id === "stand-burette" || foundSurface?.surfaceId === "stand-burette";
+        const isTargetingFlask = foundTarget?.id === "flask-conical-250";
+        const isTargetingBurette = foundTarget?.id === "burette-50" || isTargetingStand;
+
+        // Action A: Safety Station
+        if (foundTarget && foundTarget.id === "station-safety") {
           useInventoryStore.getState().openSafetyModal();
           if (document.pointerLockElement) {
             document.exitPointerLock();
           }
         }
-        // Priority 4: If targeting an apparatus/station, open inspection
-        else if (foundTarget) {
-          inspect(foundTarget);
+        // Action B: Holding Burette -> Mount to Stand Clamp
+        else if (currentHeld && (currentHeld.id === "burette-50" || currentHeld.modelType === "burette") && isTargetingStand) {
+          const res = eqManager.mount(currentHeld.id, "stand-burette", "clamp");
+          if (res.success) {
+            useInteractionStore.getState().setHeldItem(null);
+            useInteractionStore.getState().setNotification("Mounted 50 mL Precision Glass Burette into Retort Clamp.");
+            if (titrationState.currentStep.step === "apparatus_assembly") {
+              titrationState.advanceStep();
+            }
+          } else {
+            useInteractionStore.getState().setNotification(res.message || "Could not mount burette.");
+          }
+        }
+        // Action C: Holding Conical Flask -> Position under Burette on Stand Base
+        else if (currentHeld && (currentHeld.id === "flask-conical-250" || currentHeld.modelType === "flask") && isTargetingStand) {
+          const res = eqManager.mount(currentHeld.id, "stand-burette", "base");
+          if (res.success) {
+            useInteractionStore.getState().setHeldItem(null);
+            useInteractionStore.getState().setNotification("Positioned Conical Flask onto Ceramic Contrast Base.");
+            if (titrationState.currentStep.step === "apparatus_assembly") {
+              titrationState.advanceStep();
+            }
+          } else {
+            useInteractionStore.getState().setNotification(res.message || "Could not position flask.");
+          }
+        }
+        // Action D: Holding Pipette or NaOH -> Transfer 25.0 mL NaOH aliquot into Flask
+        else if (currentHeld && (currentHeld.id === "pipette-25" || currentHeld.id === "bottle-naoh") && (isTargetingFlask || isTargetingStand)) {
+          const ok = simState.pipetteAnalyteToFlask();
+          if (ok) {
+            useInteractionStore.getState().setNotification("Transferred 25.00 mL NaOH analyte into Conical Flask.");
+            if (titrationState.currentStep.step === "pipette_analyte") {
+              titrationState.advanceStep();
+            }
+          }
+        }
+        // Action E: Holding Phenolphthalein Bottle -> Add 3 drops indicator to Flask
+        else if (currentHeld && currentHeld.id === "bottle-phenolphthalein" && (isTargetingFlask || isTargetingStand)) {
+          const ok = simState.addIndicatorToFlask("phenolphthalein");
+          if (ok) {
+            useInteractionStore.getState().setNotification("Added 3 drops Phenolphthalein indicator (solution turns pink).");
+            if (titrationState.currentStep.step === "add_indicator") {
+              titrationState.advanceStep();
+            }
+          }
+        }
+        // Action F: Holding HCl Titrant Bottle -> Fill Burette to 0.00 mL mark
+        else if (currentHeld && currentHeld.id === "bottle-hcl" && isTargetingBurette) {
+          const ok = simState.fillBuretteWithTitrant();
+          if (ok) {
+            useInteractionStore.getState().setNotification("Filled Burette to 0.00 mL mark with standardized 0.100 M HCl.");
+            if (titrationState.currentStep.step === "fill_burette") {
+              titrationState.advanceStep();
+            }
+          }
+        }
+        // Action G: Empty hands & targeting Burette/Stand -> Dispense 1 drop (0.05 mL)
+        else if (!currentHeld && isTargetingBurette && (titrationState.currentStep.step === "titrate_endpoint" || simState.experimentState.currentStep === "perform_titration" || isTargetingBurette)) {
+          const ok = simState.dispenseBurette(0.05);
+          if (ok) {
+            const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
+            if (flaskMix.pH <= 8.4) {
+              useInteractionStore.getState().setNotification(`Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Record final meniscus reading [M].`);
+              if (titrationState.currentStep.step === "titrate_endpoint") {
+                titrationState.advanceStep();
+              }
+            } else {
+              useInteractionStore.getState().setNotification(`Dispensed 1 drop (0.05 mL HCl). Flask pH: ${flaskMix.pH.toFixed(2)}`);
+            }
+          }
+        }
+        // Action H: Holding item and targeting valid placement surface
+        else if (currentHeld && foundSurface) {
+          placeHeldItem();
+        }
+        // Action I: Empty hands and targeting pickable item
+        else if (!currentHeld && foundTarget && foundTarget.isPickable) {
+          pickup(foundTarget.id);
         }
       }
     } else {

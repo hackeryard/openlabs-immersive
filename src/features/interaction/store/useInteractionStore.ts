@@ -8,6 +8,7 @@ import {
 import { InteractionManager } from "../services/InteractionManager";
 import { InteractionRegistry } from "../services/InteractionRegistry";
 import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
+import { EquipmentManager } from "@/features/inventory/services/EquipmentManager";
 
 interface InteractionState {
   heldItem: HeldItem | null;
@@ -17,6 +18,7 @@ interface InteractionState {
   notification: string | null;
 
   // Actions
+  setHeldItem: (item: HeldItem | null) => void;
   setTargetedObject: (target: (InteractableObject & { distance: number }) | null) => void;
   setTargetedSurface: (surface: TargetedPlacementSurface | null) => void;
   pickup: (objectId: string) => boolean;
@@ -37,6 +39,7 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
     inspectedObject: null,
     notification: null,
 
+    setHeldItem: (item) => set({ heldItem: item }),
     setTargetedObject: (target) => set({ targetedObject: target }),
     setTargetedSurface: (surface) => set({ targetedSurface: surface }),
 
@@ -81,7 +84,30 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
 
     placeHeldItem: () => {
       const state = get();
-      if (!state.heldItem || !state.targetedSurface) return false;
+      if (!state.heldItem) return false;
+
+      // Special mounting check if targeting apparatus stand directly
+      if (state.targetedObject?.id === "stand-burette" || state.targetedObject?.metadata?.modelType === "burette-stand") {
+        const eqManager = EquipmentManager.getInstance();
+        const slot = state.heldItem.modelType === "burette" || state.heldItem.id === "burette-50" ? "clamp" : "base";
+        const mountRes = eqManager.mount(state.heldItem.id, "stand-burette", slot);
+        if (mountRes.success) {
+          const itemName = state.heldItem.name;
+          set({
+            heldItem: null,
+            targetedSurface: null,
+            notification: mountRes.message || `Mounted: ${itemName}`,
+          });
+          setTimeout(() => {
+            if (get().notification?.startsWith("Mounted")) {
+              set({ notification: null });
+            }
+          }, 3000);
+          return true;
+        }
+      }
+
+      if (!state.targetedSurface) return false;
 
       const context: InteractionContext = {
         playerPosition: [0, 0, 0],

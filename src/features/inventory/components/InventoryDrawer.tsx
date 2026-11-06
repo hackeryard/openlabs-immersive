@@ -16,6 +16,7 @@ import {
   HandMetal,
   Shirt,
   RotateCw,
+  Hand,
 } from "lucide-react";
 
 interface InventoryDrawerProps {
@@ -31,6 +32,7 @@ export function InventoryDrawer({ onClose }: InventoryDrawerProps) {
   const returnToStorage = useInventoryStore((s) => s.returnToStorage);
   const rotateHeldItem = useInventoryStore((s) => s.rotateHeldItem);
   const heldItem = useInteractionStore((s) => s.heldItem);
+  const pickup = useInteractionStore((s) => s.pickup);
   const setNotification = useInteractionStore((s) => s.setNotification);
 
   const equipmentList = EquipmentManager.getInstance().getAll();
@@ -177,18 +179,58 @@ export function InventoryDrawer({ onClose }: InventoryDrawerProps) {
                       </div>
                     </div>
 
-                    {eq.isPickable && (
-                      <button
-                        onClick={() => {
-                          const res = returnToStorage(eq.id);
-                          setNotification(res.message);
-                        }}
-                        title="Return to default storage position"
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-amber-300 transition"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                      </button>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      {eq.id === "burette-50" && !isMounted && (
+                        <button
+                          onClick={() => {
+                            useInventoryStore.getState().mountEquipment("burette-50", "stand-burette", "clamp");
+                            setNotification("Mounted 50 mL Burette onto Retort Clamp.");
+                          }}
+                          className="rounded-lg bg-emerald-500/20 px-2 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30 transition border border-emerald-500/30"
+                        >
+                          Mount
+                        </button>
+                      )}
+
+                      {eq.id === "flask-conical-250" && !isMounted && (
+                        <button
+                          onClick={() => {
+                            useInventoryStore.getState().mountEquipment("flask-conical-250", "stand-burette", "base");
+                            setNotification("Positioned Conical Flask onto Contrast Stand Base.");
+                          }}
+                          className="rounded-lg bg-emerald-500/20 px-2 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30 transition border border-emerald-500/30"
+                        >
+                          Mount
+                        </button>
+                      )}
+
+                      {eq.isPickable && !isItemHeld && (
+                        <button
+                          onClick={() => {
+                            pickup(eq.id);
+                            setNotification(`Equipped ${eq.name} in hand.`);
+                          }}
+                          className="flex items-center gap-1 rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/30 transition border border-sky-500/30"
+                          title="Pick up and hold in hand"
+                        >
+                          <Hand className="h-3 w-3" />
+                          <span>Equip</span>
+                        </button>
+                      )}
+
+                      {eq.isPickable && (
+                        <button
+                          onClick={() => {
+                            const res = returnToStorage(eq.id);
+                            setNotification(res.message);
+                          }}
+                          title="Return to default storage position"
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-amber-300 transition"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -201,35 +243,61 @@ export function InventoryDrawer({ onClose }: InventoryDrawerProps) {
               Chemical Solutions & Indicators
             </h4>
             <div className="space-y-2">
-              {DEFAULT_CHEMICALS.map((chem) => (
-                <div
-                  key={chem.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-xs"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-white">{chem.name}</p>
-                      <span className="font-mono text-[10px] text-sky-400">
-                        {chem.chemicalFormula}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      {chem.concentration ? `${chem.concentration} • ` : ""}
-                      {chem.currentVolume} mL / {chem.maxCapacity} mL • {chem.ghs.pictogram}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const res = returnToStorage(chem.id);
-                      setNotification(res.message);
-                    }}
-                    title="Return to chemical shelf"
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-amber-300 transition"
+              {DEFAULT_CHEMICALS.map((chem) => {
+                const isChemHeld = heldItem?.id === chem.id;
+
+                return (
+                  <div
+                    key={chem.id}
+                    className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-xs"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-white">{chem.name}</p>
+                        <span className="font-mono text-[10px] text-sky-400">
+                          {chem.chemicalFormula}
+                        </span>
+                        {isChemHeld && (
+                          <span className="rounded bg-sky-500/20 px-1.5 py-0.2 text-[10px] font-semibold text-sky-300 border border-sky-500/30">
+                            In Hand
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {chem.concentration ? `${chem.concentration} • ` : ""}
+                        {chem.currentVolume} mL / {chem.maxCapacity} mL • {chem.ghs.pictogram}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {!isChemHeld && (
+                        <button
+                          onClick={() => {
+                            pickup(chem.id);
+                            setNotification(`Equipped ${chem.name} in hand.`);
+                          }}
+                          className="flex items-center gap-1 rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/30 transition border border-sky-500/30"
+                          title="Pick up chemical bottle"
+                        >
+                          <Hand className="h-3 w-3" />
+                          <span>Equip</span>
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => {
+                          const res = returnToStorage(chem.id);
+                          setNotification(res.message);
+                        }}
+                        title="Return to chemical shelf"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-amber-300 transition"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

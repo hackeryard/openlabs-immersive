@@ -196,3 +196,4 @@ export function CalculationWorkbenchModal({ onClose }: CalculationWorkbenchModal
     </div>
   );
 }
+

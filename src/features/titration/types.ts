@@ -64,3 +64,4 @@ export interface TitrationReport {
   reactionEquation: string;
   phCurvePoints: { volumeAdded: number; pH: number }[];
 }
+
