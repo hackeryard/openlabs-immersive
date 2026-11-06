@@ -11,7 +11,7 @@ export default function ChemistryHubPage() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to OpenLabs Immersive</span>
+            <span>Return to Building Lobby</span>
           </Link>
           <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
             Chemistry Division
