@@ -74,15 +74,25 @@ export function FirstPersonPlayer({
     };
   }, [mouseSensitivity]);
 
-  // Hold Esc (or Alt) to Free Cursor listener
+  // Hold Alt to Free Cursor listener
   useEffect(() => {
     const domElement = gl.domElement;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.code === "Escape" || e.key === "Alt") {
+      if (e.key === "Alt" || e.code === "AltLeft" || e.code === "AltRight") {
+        e.preventDefault();
         setIsHoldingFreeKey(true);
         if (document.pointerLockElement) {
-          document.exitPointerLock();
+          try {
+            document.exitPointerLock();
+          } catch {}
+        }
+      } else if (e.key === "Escape" || e.code === "Escape") {
+        setIsHoldingFreeKey(true);
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch {}
         }
       }
 
@@ -133,7 +143,16 @@ export function FirstPersonPlayer({
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.code === "Escape" || e.key === "Alt") {
+      if (
+        e.key === "Escape" ||
+        e.code === "Escape" ||
+        e.key === "Alt" ||
+        e.code === "AltLeft" ||
+        e.code === "AltRight"
+      ) {
+        if (e.key === "Alt" || e.code === "AltLeft" || e.code === "AltRight") {
+          e.preventDefault();
+        }
         setIsHoldingFreeKey(false);
         const hasOpenModal =
           Boolean(useInteractionStore.getState().inspectedObject) ||

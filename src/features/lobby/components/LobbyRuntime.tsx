@@ -1,0 +1,82 @@
+"use client";
+
+import React, { useRef, useState, useCallback, Suspense, useEffect } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Physics } from "@react-three/rapier";
+import { LobbyEnvironment } from "./LobbyEnvironment";
+import { LobbyPlayer } from "./LobbyPlayer";
+import { LobbyHUD } from "./LobbyHUD";
+import { useLobbyStore } from "../store/useLobbyStore";
+
+export function LobbyRuntime() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isPointerLocked, setIsPointerLocked] = useState(false);
+
+  // Clear transition state whenever lobby runtime mounts
+  useEffect(() => {
+    useLobbyStore.getState().cancelTransition();
+  }, []);
+
+  // Sync pointer lock state
+  useEffect(() => {
+    const handlePointerLockChange = () => {
+      setIsPointerLocked(document.pointerLockElement !== null);
+    };
+
+    document.addEventListener("pointerlockchange", handlePointerLockChange);
+    return () => {
+      document.removeEventListener("pointerlockchange", handlePointerLockChange);
+    };
+  }, []);
+
+  const handleLockPointer = useCallback(() => {
+    if (containerRef.current) {
+      try {
+        containerRef.current.requestPointerLock();
+      } catch (err) {
+        console.warn("[Lobby] Could not lock pointer:", err);
+      }
+    }
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative h-screen w-screen overflow-hidden bg-slate-950"
+    >
+      {/* 2D Overlay HUD */}
+      <LobbyHUD onLockPointer={handleLockPointer} isPointerLocked={isPointerLocked} />
+
+      {/* 3D WebGL Canvas */}
+      <div
+        className="h-full w-full cursor-crosshair"
+        onClick={handleLockPointer}
+      >
+        <Canvas
+          camera={{
+            fov: 75,
+            near: 0.1,
+            far: 80,
+            position: [0, 1.6, 3.2],
+          }}
+          dpr={[1, 1.5]}
+          gl={{
+            antialias: true,
+            powerPreference: "high-performance",
+          }}
+        >
+          <Suspense fallback={null}>
+            <Physics gravity={[0, -9.81, 0]}>
+              {/* Grand Atrium & Department Corridors */}
+              <LobbyEnvironment />
+
+              {/* First-person player with WASD walking & door navigation */}
+              <LobbyPlayer initialPosition={[0, 1.0, 3.2]} />
+            </Physics>
+          </Suspense>
+        </Canvas>
+      </div>
+    </div>
+  );
+}
+

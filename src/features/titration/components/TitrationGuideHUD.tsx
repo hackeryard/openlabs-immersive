@@ -148,7 +148,7 @@ export function TitrationGuideHUD() {
                   {stepIndex + 1} / {totalSteps}
                 </span>
               </div>
-              <h3 className="text-xs font-bold text-white truncate max-w-[210px]">
+              <h3 className="text-xs font-extrabold text-sky-200 truncate max-w-[210px]">
                 {currentStep.title}
               </h3>
             </div>
@@ -174,19 +174,26 @@ export function TitrationGuideHUD() {
         {/* Collapsible Card Content */}
         {!isMinimized && (
           <div className="p-4 space-y-3">
-            {/* Instruction text */}
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {currentStep.instruction}
-            </p>
+            {/* Instruction text in high-contrast box */}
+            <div className="rounded-xl bg-slate-900 border border-slate-700 p-3 shadow-inner">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-sky-400 block mb-1">
+                Current Objective:
+              </span>
+              <p className="text-xs font-semibold text-slate-100 leading-relaxed">
+                {currentStep.instruction}
+              </p>
+            </div>
 
-            {/* Hint Box */}
+            {/* Hint Box in high-contrast amber */}
             {currentStep.hint && (
-              <div className="rounded-xl border border-sky-500/20 bg-sky-950/30 p-2.5 text-[11px] text-sky-300 space-y-1">
-                <div className="flex items-center gap-1 font-semibold text-sky-200">
-                  <HelpCircle className="h-3 w-3" />
-                  <span>Lab Instruction</span>
+              <div className="rounded-xl border border-amber-500/50 bg-amber-950/40 p-3 text-xs space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-amber-300">
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>Protocol Guidance:</span>
                 </div>
-                <p className="text-[11px] leading-tight text-slate-300">{currentStep.hint}</p>
+                <p className="text-xs leading-relaxed text-amber-100 font-medium">
+                  {currentStep.hint}
+                </p>
               </div>
             )}
 

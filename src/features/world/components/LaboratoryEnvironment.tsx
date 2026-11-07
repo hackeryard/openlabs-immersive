@@ -102,16 +102,28 @@ export function LaboratoryEnvironment() {
   return (
     <group>
       {/* =========================================================================
-          LIGHTING RIG
+          LIGHTING RIG (BRIGHT, CLEAN MODERN LABORATORY ILLUMINATION)
           ========================================================================= */}
-      <ambientLight color="#f8fafc" intensity={0.5} />
-      <directionalLight position={[0, 4.5, 0]} intensity={0.7} color="#ffffff" />
-      <pointLight position={[0, 3.2, -0.5]} intensity={0.9} distance={9} color="#e0f2fe" />
-      <pointLight position={[-3.5, 3.2, -4.0]} intensity={0.7} distance={7} color="#f0fdf4" />
-      <pointLight position={[3.5, 3.2, -4.0]} intensity={0.7} distance={7} color="#fef3c7" />
+      <ambientLight color="#ffffff" intensity={1.35} />
+      <directionalLight position={[0, 4.5, 0]} intensity={1.8} color="#ffffff" />
+      <directionalLight position={[4, 3.5, 3]} intensity={1.0} color="#f0f9ff" />
+      <pointLight position={[0, 3.2, -0.6]} intensity={2.2} distance={10} color="#ffffff" />
+      <pointLight position={[-3.5, 3.2, -0.6]} intensity={1.8} distance={8} color="#ffffff" />
+      <pointLight position={[3.5, 3.2, -4.0]} intensity={1.8} distance={8} color="#ffffff" />
+      <pointLight position={[-3.5, 3.2, -4.0]} intensity={1.8} distance={8} color="#ffffff" />
+
+      {/* Overhead Fluorescent Luminaire Fixtures */}
+      {[-3, 0, 3].map((xOffset) => (
+        <group key={`lum-${xOffset}`} position={[xOffset, 3.48, -0.6]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[1.8, 0.6]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+        </group>
+      ))}
 
       {/* =========================================================================
-          ROOM ARCHITECTURE (12m x 10m x 3.5m)
+          ROOM ARCHITECTURE (12m x 10m x 3.5m - BRIGHT OFF-WHITE EPOXY & PANELS)
           ========================================================================= */}
 
       {/* 1. Floor */}
@@ -119,7 +131,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[6.0, 0.05, 5.0]} />
         <mesh receiveShadow>
           <boxGeometry args={[12.0, 0.1, 10.0]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.6} metalness={0.1} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.18} metalness={0.08} />
         </mesh>
       </RigidBody>
 
@@ -128,7 +140,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[6.0, 0.05, 5.0]} />
         <mesh>
           <boxGeometry args={[12.0, 0.1, 10.0]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.9} />
+          <meshStandardMaterial color="#ffffff" roughness={0.6} />
         </mesh>
       </RigidBody>
 
@@ -137,7 +149,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[6.0, 1.75, 0.1]} />
         <mesh>
           <boxGeometry args={[12.0, 3.5, 0.2]} />
-          <meshStandardMaterial color="#334155" roughness={0.8} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
       </RigidBody>
 
@@ -146,7 +158,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[0.1, 1.75, 5.0]} />
         <mesh>
           <boxGeometry args={[0.2, 3.5, 10.0]} />
-          <meshStandardMaterial color="#334155" roughness={0.8} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
       </RigidBody>
 
@@ -155,7 +167,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[0.1, 1.75, 5.0]} />
         <mesh>
           <boxGeometry args={[0.2, 3.5, 10.0]} />
-          <meshStandardMaterial color="#334155" roughness={0.8} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
       </RigidBody>
 
@@ -164,7 +176,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[2.4, 1.75, 0.1]} />
         <mesh>
           <boxGeometry args={[4.8, 3.5, 0.2]} />
-          <meshStandardMaterial color="#334155" roughness={0.8} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
       </RigidBody>
 
@@ -172,7 +184,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[2.4, 1.75, 0.1]} />
         <mesh>
           <boxGeometry args={[4.8, 3.5, 0.2]} />
-          <meshStandardMaterial color="#334155" roughness={0.8} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
       </RigidBody>
 
@@ -180,7 +192,7 @@ export function LaboratoryEnvironment() {
         <CuboidCollider args={[1.2, 0.6, 0.1]} />
         <mesh>
           <boxGeometry args={[2.4, 1.2, 0.2]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.8} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.5} />
         </mesh>
       </RigidBody>
 

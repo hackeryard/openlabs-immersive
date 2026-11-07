@@ -309,11 +309,11 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           </button>
 
           {/* Cursor status badge */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-xs backdrop-blur shadow-md">
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/90 px-3 py-1.5 text-xs backdrop-blur shadow-md">
             {isPointerLocked ? (
               <span className="flex items-center gap-1 text-slate-300">
                 <Lock className="h-3 w-3 text-sky-400" />
-                <span>FPS Look (Hold <strong>Esc</strong> to free cursor)</span>
+                <span>FPS Look (Hold <strong className="text-amber-400 font-bold">Alt</strong> to free cursor)</span>
               </span>
             ) : (
               <span className="flex items-center gap-1 text-amber-300 font-medium">
@@ -909,33 +909,33 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       )}
 
       {/* =========================================================================
-          BOTTOM CONTROLS PILL
+          BOTTOM CONTROLS PILL (HIGH-CONTRAST DARK BACKDROP)
           ========================================================================= */}
       <div className="flex justify-center p-4 z-20">
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-800/80 bg-slate-950/85 px-5 py-2 text-xs text-slate-400 backdrop-blur shadow-lg">
-          <span><strong className="text-white">Mouse</strong> Look</span>
+        <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border-2 border-slate-700 bg-slate-950/95 px-6 py-2.5 text-xs text-slate-200 backdrop-blur shadow-2xl">
+          <span><strong className="text-sky-300 font-bold">Mouse</strong> Look</span>
           <span>•</span>
-          <span><strong className="text-white">WASD</strong> Move</span>
+          <span><strong className="text-sky-300 font-bold">WASD</strong> Move</span>
           <span>•</span>
-          <span><strong className="text-white">Shift</strong> Sprint</span>
+          <span><strong className="text-sky-300 font-bold">Shift</strong> Sprint</span>
           <span>•</span>
-          <span><strong className="text-emerald-400">E</strong> Action / Pick</span>
+          <span><strong className="text-emerald-400 font-bold">E</strong> Action / Pick</span>
           <span>•</span>
-          <span><strong className="text-sky-400">F</strong> Inspect</span>
+          <span><strong className="text-sky-400 font-bold">F</strong> Inspect</span>
           <span>•</span>
-          <span><strong className="text-sky-400">R</strong> Rotate</span>
+          <span><strong className="text-sky-400 font-bold">R</strong> Rotate</span>
           <span>•</span>
-          <span><strong className="text-sky-400">I</strong> Inventory</span>
+          <span><strong className="text-sky-400 font-bold">I</strong> Inventory</span>
           <span>•</span>
-          <span><strong className="text-sky-400">G</strong> Guide</span>
+          <span><strong className="text-sky-400 font-bold">G</strong> Guide</span>
           <span>•</span>
-          <span><strong className="text-sky-400">M</strong> Meniscus</span>
+          <span><strong className="text-sky-400 font-bold">M</strong> Meniscus</span>
           <span>•</span>
-          <span><strong className="text-emerald-400">C</strong> Workbench</span>
+          <span><strong className="text-emerald-400 font-bold">C</strong> Workbench</span>
           <span>•</span>
-          <span><strong className="text-emerald-400">T</strong> Stopcock</span>
+          <span><strong className="text-emerald-400 font-bold">T</strong> Stopcock</span>
           <span>•</span>
-          <span className="text-amber-300"><strong className="text-white">Hold Esc</strong> Free Cursor</span>
+          <span className="text-amber-300 font-semibold"><strong className="text-amber-400 font-bold">Hold Alt</strong> to Free Cursor</span>
         </div>
       </div>
 

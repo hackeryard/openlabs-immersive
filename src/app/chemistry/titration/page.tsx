@@ -37,11 +37,18 @@ export default function TitrationLabPage() {
       <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900/50 px-6 backdrop-blur">
         <div className="flex items-center gap-4">
           <Link
-            href="/chemistry"
+            href="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Exit Station</span>
+            <span>Return to Lobby</span>
+          </Link>
+          <div className="h-4 w-px bg-slate-800" />
+          <Link
+            href="/chemistry"
+            className="text-xs text-slate-400 hover:text-slate-200"
+          >
+            Chemistry Hub
           </Link>
           <div className="h-4 w-px bg-slate-800" />
           <div className="flex items-center gap-2">
