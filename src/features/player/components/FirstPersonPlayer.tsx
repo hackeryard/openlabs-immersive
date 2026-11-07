@@ -88,12 +88,41 @@ export function FirstPersonPlayer({
           } catch {}
         }
       } else if (e.key === "Escape" || e.code === "Escape") {
+        const titr = useTitrationStore.getState();
+        if (titr.isGuideOpen) {
+          titr.setGuideOpen(false);
+        }
         setIsHoldingFreeKey(true);
         if (document.pointerLockElement) {
           try {
             document.exitPointerLock();
           } catch {}
         }
+      }
+
+      // Hotkey 'G' to Toggle Lab Protocol Guide
+      if (e.code === "KeyG" || e.key === "g" || e.key === "G") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.toggleGuide();
+        if (!titrationState.isGuideOpen && document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch {}
+        }
+      }
+
+      // Hotkey 'M' for Meniscus Magnifier Reader
+      if (e.code === "KeyM" || e.key === "m" || e.key === "M") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.openMeniscusReader(
+          titrationState.currentStep.step === "final_reading" ? "final" : "initial"
+        );
+      }
+
+      // Hotkey 'C' for Stoichiometric Calculation Workbench
+      if (e.code === "KeyC" || e.key === "c" || e.key === "C") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.openCalculationModal();
       }
 
       // Hotkey 'I' for Inventory Drawer
@@ -367,17 +396,33 @@ export function FirstPersonPlayer({
           }
         }
         // Action G: Empty hands & targeting Burette/Stand -> Dispense 1 drop (0.05 mL)
-        else if (!currentHeld && isTargetingBurette && (titrationState.currentStep.step === "titrate_endpoint" || simState.experimentState.currentStep === "perform_titration" || isTargetingBurette)) {
-          const ok = simState.dispenseBurette(0.05);
-          if (ok) {
-            const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
-            if (flaskMix.pH <= 8.4) {
-              useInteractionStore.getState().setNotification(`Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Record final meniscus reading [M].`);
-              if (titrationState.currentStep.step === "titrate_endpoint") {
-                titrationState.advanceStep();
+        else if (!currentHeld && isTargetingBurette) {
+          const buretteMix = simState.vesselMixtures["burette-50"];
+          if (!buretteMix || buretteMix.volume <= 0.01) {
+            useInteractionStore.getState().setNotification("Burette is empty! Target burette with 0.100 M HCl bottle to fill.");
+          } else {
+            const ok = simState.dispenseBurette(0.05);
+            if (ok) {
+              const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
+              if (flaskMix.pH <= 8.4 && flaskMix.pH >= 6.0) {
+                useInteractionStore.getState().setNotification(
+                  `✨ Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Permanent faint pink / colorless endpoint. Record final reading [M].`
+                );
+                if (titrationState.currentStep.step === "titrate_endpoint") {
+                  titrationState.advanceStep();
+                }
+              } else if (flaskMix.pH < 6.0) {
+                useInteractionStore.getState().setNotification(
+                  `⚠️ Titration overshot (pH: ${flaskMix.pH.toFixed(2)}). Too much acid added.`
+                );
+                if (titrationState.currentStep.step === "titrate_endpoint") {
+                  titrationState.advanceStep();
+                }
+              } else {
+                useInteractionStore.getState().setNotification(
+                  `Dispensed 1 drop (0.05 mL HCl). Flask pH: ${flaskMix.pH.toFixed(2)}`
+                );
               }
-            } else {
-              useInteractionStore.getState().setNotification(`Dispensed 1 drop (0.05 mL HCl). Flask pH: ${flaskMix.pH.toFixed(2)}`);
             }
           }
         }
@@ -398,9 +443,37 @@ export function FirstPersonPlayer({
       setTargetedSurface(null);
     }
     // 7. Continuous Burette titrant dispensing when stopcock valve is open
-    if (useSimulationStore.getState().isStopcockOpen && Date.now() - lastDispenseTimeRef.current > 180) {
+    if (useSimulationStore.getState().isStopcockOpen && Date.now() - lastDispenseTimeRef.current > 150) {
       lastDispenseTimeRef.current = Date.now();
-      useSimulationStore.getState().dispenseBurette(0.05);
+      const sim = useSimulationStore.getState();
+      const buretteMix = sim.vesselMixtures["burette-50"];
+      if (!buretteMix || buretteMix.volume <= 0.01) {
+        sim.toggleStopcock();
+        useInteractionStore.getState().setNotification("Burette is empty! Stopcock closed automatically.");
+      } else {
+        const ok = sim.dispenseBurette(0.05);
+        if (ok) {
+          const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
+          const titr = useTitrationStore.getState();
+          if (flaskMix.pH <= 8.4 && flaskMix.pH >= 6.0) {
+            sim.toggleStopcock();
+            useInteractionStore.getState().setNotification(
+              `✨ Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Color changed to colorless. Record final reading [M].`
+            );
+            if (titr.currentStep.step === "titrate_endpoint") {
+              titr.advanceStep();
+            }
+          } else if (flaskMix.pH < 6.0) {
+            sim.toggleStopcock();
+            useInteractionStore.getState().setNotification(
+              `⚠️ Titration overshot (pH: ${flaskMix.pH.toFixed(2)}). Too much acid added.`
+            );
+            if (titr.currentStep.step === "titrate_endpoint") {
+              titr.advanceStep();
+            }
+          }
+        }
+      }
     }
   });
 

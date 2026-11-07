@@ -54,7 +54,9 @@ export type HeldModelType =
   | "stir-rod"
   | "wash-bottle"
   | "burette-stand"
-  | "test-tubes";
+  | "test-tubes"
+  | "funnel"
+  | "white-tile";
 
 export interface HeldItem {
   id: string;

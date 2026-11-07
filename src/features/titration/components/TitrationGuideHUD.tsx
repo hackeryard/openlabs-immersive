@@ -22,10 +22,12 @@ import {
   FastForward,
   RotateCcw,
   Sparkles,
+  X,
 } from "lucide-react";
 
 export function TitrationGuideHUD() {
   const isGuideOpen = useTitrationStore((s) => s.isGuideOpen);
+  const toggleGuide = useTitrationStore((s) => s.toggleGuide);
   const currentStep = useTitrationStore((s) => s.currentStep);
   const stepIndex = useTitrationStore((s) => s.stepIndex);
   const totalSteps = useTitrationStore((s) => s.totalSteps);
@@ -154,13 +156,31 @@ export function TitrationGuideHUD() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            aria-label={isMinimized ? "Expand Guide" : "Collapse Guide"}
-          >
-            {isMinimized ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMinimized(!isMinimized);
+              }}
+              className="rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              aria-label={isMinimized ? "Expand Guide" : "Collapse Guide"}
+            >
+              {isMinimized ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleGuide();
+              }}
+              className="rounded-lg p-1 text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition"
+              aria-label="Close Guide [G]"
+              title="Close Guide [G] or [Esc]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Progress bar */}

@@ -1,7 +1,7 @@
 import { EquipmentItem } from "../types";
 
 export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
-  // 1. Burette Retort Stand (Stationary Support Station on Titration Workbench)
+  // 1. Burette Retort Stand (Stationary Support Station on Central Titration Workbench)
   {
     id: "stand-burette",
     name: "Burette Retort Stand & Clamp",
@@ -33,7 +33,7 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     ],
   },
 
-  // 2. 50 mL Precision Glass Burette
+  // 2. 50 mL Precision Glass Burette (On Workbench beside Stand)
   {
     id: "burette-50",
     name: "50 mL Precision Glass Burette",
@@ -45,16 +45,16 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±0.05 mL (Class A)",
     material: "Borosilicate 3.3 Glass with PTFE Stopcock",
     cleanliness: "sterile",
-    storageLocation: "storage-equipment",
-    defaultPosition: [3.0, 1.14, -4.3],
-    currentPosition: [3.0, 1.14, -4.3],
+    storageLocation: "station-titration",
+    defaultPosition: [0.15, 0.96, -0.6],
+    currentPosition: [0.15, 0.96, -0.6],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 50,
     stopcockOpen: false,
   },
 
-  // 3. 250 mL Conical (Erlenmeyer) Flask
+  // 3. 250 mL Conical (Erlenmeyer) Flask (On Workbench beside Stand)
   {
     id: "flask-conical-250",
     name: "250 mL Conical (Erlenmeyer) Flask",
@@ -66,15 +66,68 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±5%",
     material: "Borosilicate 3.3 Glass",
     cleanliness: "sterile",
-    storageLocation: "station-prep",
-    defaultPosition: [-3.4, 0.96, -0.6],
-    currentPosition: [-3.4, 0.96, -0.6],
+    storageLocation: "station-titration",
+    defaultPosition: [-0.15, 0.96, -0.6],
+    currentPosition: [-0.15, 0.96, -0.6],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 250,
   },
 
-  // 4. 100 mL Borosilicate Beaker
+  // 4. White Contrast Ceramic Tile (Under Flask)
+  {
+    id: "tile-contrast",
+    name: "White Contrast Ceramic Tile",
+    category: "support",
+    modelType: "white-tile",
+    description:
+      "Glazed porcelain square contrast plate (16 cm × 16 cm) placed directly beneath the conical flask for sensitive detection of faint pink phenolphthalein end-point.",
+    material: "Glazed Porcelain Ceramic",
+    cleanliness: "clean",
+    storageLocation: "station-titration",
+    defaultPosition: [0, 0.955, -0.52],
+    currentPosition: [0, 0.955, -0.52],
+    isPickable: false,
+  },
+
+  // 5. 50 mm Borosilicate Glass Funnel
+  {
+    id: "funnel-glass",
+    name: "50 mm Borosilicate Glass Funnel",
+    category: "transfer_tool",
+    modelType: "funnel",
+    description:
+      "Conical glass funnel (50 mm diameter) with narrow stem for safe, non-turbulent pouring of 0.100 M HCl titrant into the burette top without spills.",
+    capacity: "50 mL",
+    material: "Borosilicate 3.3 Glass",
+    cleanliness: "clean",
+    storageLocation: "station-titration",
+    defaultPosition: [0.35, 0.96, -0.65],
+    currentPosition: [0.35, 0.96, -0.65],
+    isPickable: true,
+  },
+
+  // 6. 250 mL Waste Beaker (For Air Bubble Jet Flush & Rinsing)
+  {
+    id: "beaker-waste-250",
+    name: "250 mL Waste Liquid Beaker",
+    category: "transfer_tool",
+    modelType: "beaker",
+    description:
+      "Dedicated waste beaker for collecting air-bubble flushes from the burette delivery tip and catching glassware rinses.",
+    capacity: "250 mL",
+    tolerance: "±5%",
+    material: "Borosilicate Glass",
+    cleanliness: "clean",
+    storageLocation: "station-titration",
+    defaultPosition: [0.45, 0.96, -0.52],
+    currentPosition: [0.45, 0.96, -0.52],
+    isPickable: true,
+    liquidVolume: 0,
+    maxVolume: 250,
+  },
+
+  // 7. 100 mL Borosilicate Beaker
   {
     id: "beaker-100",
     name: "100 mL Glass Beaker",
@@ -86,15 +139,15 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±5%",
     material: "Borosilicate Glass",
     cleanliness: "clean",
-    storageLocation: "station-prep",
-    defaultPosition: [-3.8, 0.96, -0.6],
-    currentPosition: [-3.8, 0.96, -0.6],
+    storageLocation: "station-titration",
+    defaultPosition: [0.22, 0.96, -0.45],
+    currentPosition: [0.22, 0.96, -0.45],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 100,
   },
 
-  // 5. 250 mL Borosilicate Beaker
+  // 8. 250 mL Borosilicate Beaker (Storage Shelf)
   {
     id: "beaker-250",
     name: "250 mL Glass Beaker",
@@ -114,7 +167,7 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     maxVolume: 250,
   },
 
-  // 6. 50 mL Measuring Cylinder
+  // 9. 50 mL Measuring Cylinder
   {
     id: "cylinder-50",
     name: "50 mL Graduated Measuring Cylinder",
@@ -134,7 +187,7 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     maxVolume: 50,
   },
 
-  // 7. 25 mL Volumetric Pipette with Bulb Filler
+  // 10. 25 mL Volumetric Pipette with Bulb Filler
   {
     id: "pipette-25",
     name: "25 mL Volumetric Transfer Pipette & Bulb",
@@ -146,15 +199,15 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±0.03 mL (Class A)",
     material: "Borosilicate Glass & Natural Rubber",
     cleanliness: "sterile",
-    storageLocation: "station-prep",
-    defaultPosition: [-3.1, 0.96, -0.6],
-    currentPosition: [-3.1, 0.96, -0.6],
+    storageLocation: "station-titration",
+    defaultPosition: [-0.95, 0.96, -0.60],
+    currentPosition: [-0.95, 0.96, -0.60],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 25,
   },
 
-  // 8. Test Tube Rack with 6 Tubes
+  // 11. Test Tube Rack with 6 Tubes
   {
     id: "rack-test-tubes",
     name: "Test Tube Rack with 6 Tubes",
@@ -171,7 +224,7 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     isPickable: true,
   },
 
-  // 9. Glass Stirring Rod
+  // 12. Glass Stirring Rod
   {
     id: "stir-rod-glass",
     name: "Glass Stirring Rod",
@@ -181,9 +234,9 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
       "Solid borosilicate glass rod (20 cm) with smooth fire-polished rounded ends for manual mixing without scratching glassware.",
     material: "Borosilicate Glass",
     cleanliness: "sterile",
-    storageLocation: "station-prep",
-    defaultPosition: [-3.6, 0.96, -0.6],
-    currentPosition: [-3.6, 0.96, -0.6],
+    storageLocation: "station-titration",
+    defaultPosition: [-0.20, 0.96, -0.45],
+    currentPosition: [-0.20, 0.96, -0.45],
     isPickable: true,
   },
 ];

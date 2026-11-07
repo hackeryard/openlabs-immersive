@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { useRuntimeStore, GraphicsQuality } from "@/features/runtime/store/useRuntimeStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
 import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
@@ -37,6 +38,7 @@ import {
   Eye,
   Calculator,
   BookOpen,
+  ArrowLeft,
 } from "lucide-react";
 
 interface GameHUDProps {
@@ -169,184 +171,45 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
       {/* =========================================================================
           TOP HUD BAR
           ========================================================================= */}
-      <div className="flex items-center justify-between p-4 z-30">
-        {/* Left: FPS & Quality */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs font-mono text-slate-300 shadow-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>FPS: {fps}</span>
-            <span className="text-slate-600">|</span>
-            <span className="uppercase text-sky-400 font-semibold">{graphicsQuality}</span>
-          </div>
-
-          {/* PPE Gear Status Pill (Clickable to open Safety Modal) */}
-          <div
-            className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5 backdrop-blur text-xs shadow-md cursor-pointer hover:border-emerald-500/50 transition"
-            onClick={(e) => {
-              e.stopPropagation();
-              openSafetyModal();
-            }}
-            title="Click to view Safety Equipment & PPE"
-          >
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span className="text-slate-400 font-medium">PPE:</span>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                  isLabCoatEquipped
-                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                    : "bg-slate-800 text-slate-400"
-                }`}
-              >
-                <Shirt className="h-2.5 w-2.5 mr-0.5" /> Coat
-              </span>
-              <span
-                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                  isGogglesEquipped
-                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                    : "bg-slate-800 text-slate-400"
-                }`}
-              >
-                <Glasses className="h-2.5 w-2.5 mr-0.5" /> Goggles
-              </span>
-              <span
-                className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                  isGlovesEquipped
-                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                    : "bg-slate-800 text-slate-400"
-                }`}
-              >
-                <HandMetal className="h-2.5 w-2.5 mr-0.5" /> Gloves
-              </span>
-            </div>
-          </div>
-
-          {/* Experiment Stage Pill */}
-          <div className="hidden lg:flex items-center gap-2 rounded-xl border border-sky-500/30 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur text-xs shadow-md">
-            <FlaskConical className="h-3.5 w-3.5 text-sky-400" />
-            <span className="text-slate-400">Step:</span>
-            <span className="font-semibold text-emerald-400">
-              {titrationCurrentStep.title}
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Titration Tools, Inventory, Cursor status & Graphics switcher */}
-        <div
-          className="pointer-events-auto flex items-center gap-2"
-          onClick={(e) => e.stopPropagation()}
+      {/* =========================================================================
+          TOP HUD BAR (DISTRACTION-FREE & CLEAN)
+          Only Hub escape link & Lab Protocol Guide toggle
+          ========================================================================= */}
+      <div className="flex items-center justify-between p-4 z-30 pointer-events-none">
+        {/* Left: Unobtrusive Return Button */}
+        <Link
+          href="/chemistry"
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-700/60 bg-slate-950/80 px-4 py-2 text-xs font-medium text-slate-300 backdrop-blur hover:bg-slate-900 hover:text-white transition shadow-lg"
+          title="Return to Chemistry Hub"
         >
-          {/* Titration Guide Button [G] */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleGuide();
-            }}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold backdrop-blur shadow-md transition ${
-              isGuideOpen
-                ? "border-sky-500/60 bg-sky-950/80 text-sky-300"
-                : "border-slate-800 bg-slate-950/80 text-slate-400 hover:text-white"
-            }`}
-            title="Toggle Titration Protocol Guide [G]"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-sky-400" />
-            <span>Guide [G]</span>
-          </button>
+          <ArrowLeft className="h-3.5 w-3.5 text-sky-400" />
+          <span>Chemistry Hub</span>
+        </Link>
 
-          {/* Meniscus Magnifier Button [M] */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              openMeniscusReader(
-                titrationCurrentStep.step === "final_reading" ? "final" : "initial"
-              );
-            }}
-            className="flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-sky-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
-            title="Open Class A Meniscus Reader [M]"
-          >
-            <Eye className="h-3.5 w-3.5 text-sky-400" />
-            <span>Meniscus [M]</span>
-          </button>
-
-          {/* Stoichiometry Workbench Button [C] */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              openCalculationModal();
-            }}
-            className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
-            title="Open Concentration Calculation Workbench [C]"
-          >
-            <Calculator className="h-3.5 w-3.5 text-emerald-400" />
-            <span>Workbench [C]</span>
-          </button>
-
-          {/* Report Button (if experiment completed or has report) */}
-          {finalReport && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                openReportModal();
-              }}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-950/80 px-3 py-1.5 text-xs font-bold text-amber-300 backdrop-blur shadow-md hover:bg-amber-900 transition"
-              title="View Experiment Certification & Report"
-            >
-              <Award className="h-3.5 w-3.5 text-amber-400" />
-              <span>Report</span>
-            </button>
-          )}
-
-          {/* Inventory Drawer Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleInventory();
-            }}
-            className="flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-sky-300 backdrop-blur shadow-md hover:bg-slate-900 transition"
-          >
-            <Package className="h-3.5 w-3.5 text-sky-400" />
-            <span>Inventory [I]</span>
-          </button>
-
-          {/* Cursor status badge */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/90 px-3 py-1.5 text-xs backdrop-blur shadow-md">
-            {isPointerLocked ? (
-              <span className="flex items-center gap-1 text-slate-300">
-                <Lock className="h-3 w-3 text-sky-400" />
-                <span>FPS Look (Hold <strong className="text-amber-400 font-bold">Alt</strong> to free cursor)</span>
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 text-amber-300 font-medium">
-                <Unlock className="h-3 w-3 text-amber-400" />
-                <span>Cursor Free</span>
-              </span>
-            )}
-          </div>
-
-          {/* Graphics Quality Toggle */}
-          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-1 backdrop-blur text-xs shadow-md">
-            <span className="px-2 text-slate-400 flex items-center gap-1">
-              <Sliders className="h-3 w-3 text-slate-400" />
-              <span>Quality:</span>
-            </span>
-            {(["low", "medium", "high"] as GraphicsQuality[]).map((q) => (
-              <button
-                key={q}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setGraphicsQuality(q);
-                }}
-                className={`rounded-lg px-2.5 py-1 uppercase font-medium transition ${
-                  graphicsQuality === q
-                    ? "bg-sky-500 font-semibold text-slate-950 shadow"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Right: Lab Protocol Guide Toggle Button [G] */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleGuide();
+            if (!isGuideOpen && typeof document !== "undefined" && document.pointerLockElement) {
+              try {
+                document.exitPointerLock();
+              } catch {}
+            }
+          }}
+          className={`pointer-events-auto flex items-center gap-2 rounded-full border-2 px-5 py-2 text-xs font-bold backdrop-blur shadow-2xl transition cursor-pointer ${
+            isGuideOpen
+              ? "border-sky-400 bg-sky-950/95 text-sky-200 ring-2 ring-sky-500/40"
+              : "border-slate-700 bg-slate-950/90 text-slate-200 hover:border-sky-400 hover:text-white"
+          }`}
+          title="Toggle Titration Protocol Guide [G]"
+        >
+          <BookOpen className="h-4 w-4 text-sky-400" />
+          <span>Lab Protocol Guide</span>
+          <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-mono font-bold text-sky-300 border border-sky-500/30">
+            [G]
+          </span>
+        </button>
       </div>
 
       {/* =========================================================================
