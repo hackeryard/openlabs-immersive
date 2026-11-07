@@ -88,6 +88,15 @@ export function LobbyPlayer({
         }
       }
 
+      if (e.key === "Alt" || e.code === "AltLeft" || e.code === "AltRight") {
+        e.preventDefault();
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch {}
+        }
+      }
+
       if (e.code === "Escape") {
         if (useLobbyStore.getState().isDirectoryOpen) {
           useLobbyStore.getState().setIsDirectoryOpen(false);
@@ -99,9 +108,29 @@ export function LobbyPlayer({
       }
     };
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "Alt" || e.code === "AltLeft" || e.code === "AltRight") {
+        e.preventDefault();
+        const hasOpenModal =
+          useLobbyStore.getState().isDirectoryOpen ||
+          Boolean(useLobbyStore.getState().comingSoonItem) ||
+          Boolean(useLobbyStore.getState().inspectedDoor);
+
+        if (!hasOpenModal && gl.domElement) {
+          try {
+            gl.domElement.requestPointerLock();
+          } catch {}
+        }
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [toggleDirectory]);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, [toggleDirectory, gl.domElement]);
 
   // Teleport Target handling
   useEffect(() => {

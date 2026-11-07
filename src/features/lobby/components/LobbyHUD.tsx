@@ -173,20 +173,36 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
       </div>
 
       {/* ========================================================
-          3. POINTER LOCK PROMPT (When un-engaged)
+          3. POINTER LOCK PROMPT & CONTROLS PILL
          ======================================================== */}
       {!isPointerLocked && !isDirectoryOpen && !comingSoonItem && !isControlsOpen && (
         <div className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2">
           <div
-            className="pointer-events-auto cursor-pointer rounded-full border border-sky-500/40 bg-slate-900/90 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md transition hover:border-sky-400 hover:bg-slate-900"
+            className="pointer-events-auto cursor-pointer rounded-full border-2 border-slate-700 bg-slate-950/95 px-6 py-2.5 text-center shadow-2xl backdrop-blur-md transition hover:border-sky-400 hover:bg-slate-900"
             onClick={onLockPointer}
           >
-            <p className="text-xs font-medium text-slate-200">
-              Click anywhere on screen to <span className="font-semibold text-sky-400">Walk & Explore OpenLabs in 3D</span>
+            <p className="text-xs font-semibold text-slate-100">
+              Click anywhere on screen to <span className="font-bold text-sky-400">Walk & Explore OpenLabs in 3D</span>
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-400">
-              [WASD] Walk • [Mouse] Look • [E] Enter Gate • [Tab] Campus Directory
+            <p className="mt-1 text-xs text-slate-300 font-medium">
+              [WASD] Walk • [Mouse] Look • [E] Enter Gate • [Tab] Campus Directory • <strong className="text-amber-400 font-bold">Hold Alt to Free Cursor</strong>
             </p>
+          </div>
+        </div>
+      )}
+
+      {isPointerLocked && !isDirectoryOpen && !comingSoonItem && !isControlsOpen && (
+        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border-2 border-slate-700 bg-slate-950/95 px-6 py-2 text-xs text-slate-200 backdrop-blur shadow-2xl">
+            <span><strong className="text-sky-300 font-bold">WASD</strong> Walk</span>
+            <span>•</span>
+            <span><strong className="text-sky-300 font-bold">Mouse</strong> Look</span>
+            <span>•</span>
+            <span><strong className="text-emerald-400 font-bold">E</strong> Enter Gate</span>
+            <span>•</span>
+            <span><strong className="text-sky-400 font-bold">Tab</strong> Directory</span>
+            <span>•</span>
+            <span className="text-amber-300 font-semibold"><strong className="text-amber-400 font-bold">Hold Alt</strong> to Free Cursor</span>
           </div>
         </div>
       )}
@@ -403,6 +419,10 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
               <div className="flex items-center justify-between rounded-lg bg-slate-950/60 p-2.5">
                 <span>Campus Directory & Fast Travel</span>
                 <span className="font-mono font-bold text-sky-400">[Tab] or [M]</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-slate-950/60 p-2.5">
+                <span>Free Mouse Cursor</span>
+                <span className="font-mono font-bold text-amber-400">[Hold Alt]</span>
               </div>
             </div>
 
