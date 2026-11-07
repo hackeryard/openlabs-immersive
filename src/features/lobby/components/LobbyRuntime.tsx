@@ -6,10 +6,16 @@ import { Physics } from "@react-three/rapier";
 import { LobbyEnvironment } from "./LobbyEnvironment";
 import { LobbyPlayer } from "./LobbyPlayer";
 import { LobbyHUD } from "./LobbyHUD";
+import { useLobbyStore } from "../store/useLobbyStore";
 
 export function LobbyRuntime() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPointerLocked, setIsPointerLocked] = useState(false);
+
+  // Clear transition state whenever lobby runtime mounts
+  useEffect(() => {
+    useLobbyStore.getState().cancelTransition();
+  }, []);
 
   // Sync pointer lock state
   useEffect(() => {

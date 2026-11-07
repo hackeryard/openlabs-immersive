@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   FlaskConical,
@@ -20,6 +20,7 @@ interface ChemistryLobbyHUDProps {
 
 export function ChemistryLobbyHUD({ onLockPointer, isPointerLocked }: ChemistryLobbyHUDProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const targetedDoor = useLobbyStore((s) => s.targetedDoor);
   const comingSoonItem = useLobbyStore((s) => s.comingSoonItem);
@@ -27,19 +28,34 @@ export function ChemistryLobbyHUD({ onLockPointer, isPointerLocked }: ChemistryL
   const isTransitioning = useLobbyStore((s) => s.isTransitioning);
   const transitionMessage = useLobbyStore((s) => s.transitionMessage);
   const transitionDestination = useLobbyStore((s) => s.transitionDestination);
+  const cancelTransition = useLobbyStore((s) => s.cancelTransition);
   const isControlsOpen = useLobbyStore((s) => s.isControlsOpen);
   const toggleControls = useLobbyStore((s) => s.toggleControls);
   const setIsControlsOpen = useLobbyStore((s) => s.setIsControlsOpen);
 
+  // Clear transition on mount and whenever pathname changes
+  useEffect(() => {
+    cancelTransition();
+  }, [pathname, cancelTransition]);
+
   // Transition handler
   useEffect(() => {
     if (isTransitioning && transitionDestination) {
+      if (document.pointerLockElement) {
+        try {
+          document.exitPointerLock();
+        } catch {}
+      }
+
       const timer = setTimeout(() => {
-        router.push(transitionDestination);
-      }, 750);
+        const dest = transitionDestination;
+        cancelTransition();
+        router.push(dest);
+      }, 500);
+
       return () => clearTimeout(timer);
     }
-  }, [isTransitioning, transitionDestination, router]);
+  }, [isTransitioning, transitionDestination, router, cancelTransition]);
 
   return (
     <div className="pointer-events-none absolute inset-0 select-none overflow-hidden z-20 font-sans">
@@ -221,6 +237,16 @@ export function ChemistryLobbyHUD({ onLockPointer, isPointerLocked }: ChemistryL
           <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-slate-800">
             <div className="h-full w-full bg-sky-400 animate-[shimmer_1s_infinite]" />
           </div>
+          <button
+            onClick={() => {
+              const dest = transitionDestination || "/chemistry/titration";
+              cancelTransition();
+              router.push(dest);
+            }}
+            className="mt-6 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white"
+          >
+            Click if not redirected automatically &rarr;
+          </button>
         </div>
       )}
     </div>

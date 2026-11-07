@@ -6,10 +6,16 @@ import { Physics } from "@react-three/rapier";
 import { ChemistryLobbyEnvironment } from "./ChemistryLobbyEnvironment";
 import { LobbyPlayer } from "@/features/lobby/components/LobbyPlayer";
 import { ChemistryLobbyHUD } from "./ChemistryLobbyHUD";
+import { useLobbyStore } from "@/features/lobby/store/useLobbyStore";
 
 export function ChemistryLobbyRuntime() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPointerLocked, setIsPointerLocked] = useState(false);
+
+  // Clear transition state whenever chemistry lobby runtime mounts
+  useEffect(() => {
+    useLobbyStore.getState().cancelTransition();
+  }, []);
 
   useEffect(() => {
     const handlePointerLockChange = () => {
