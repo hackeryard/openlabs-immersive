@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
+const isStandalone = process.env.BUILD_STANDALONE === "true";
+
 const nextConfig = {
   reactStrictMode: true,
-  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
+  output: isStandalone ? "standalone" : undefined,
+  outputFileTracing: isStandalone,
   transpilePackages: [
     "three",
     "@react-three/fiber",

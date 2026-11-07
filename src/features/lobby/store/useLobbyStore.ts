@@ -1,22 +1,24 @@
 import { create } from "zustand";
-import { FastTravelPoint, LobbyDoor } from "../types";
-import { LOBBY_DOORS } from "../data/buildingDirectory";
+import { FastTravelPoint, LobbyDoor, DepartmentGate, ExperimentDoor } from "../types";
+
+export type AnyTargetable = DepartmentGate | ExperimentDoor | LobbyDoor;
 
 interface LobbyState {
-  targetedDoor: LobbyDoor | null;
-  inspectedDoor: LobbyDoor | null;
+  targetedDoor: AnyTargetable | null;
+  comingSoonItem: { title: string; subtitle?: string } | null;
   isDirectoryOpen: boolean;
   isControlsOpen: boolean;
   playerPos: [number, number, number];
-  playerHeading: number; // yaw angle in radians
+  playerHeading: number;
   teleportTarget: { position: [number, number, number]; yaw: number } | null;
   isTransitioning: boolean;
   transitionMessage: string;
   transitionDestination: string | null;
 
   // Actions
-  setTargetedDoor: (door: LobbyDoor | null) => void;
-  setInspectedDoor: (door: LobbyDoor | null) => void;
+  setTargetedDoor: (door: AnyTargetable | null) => void;
+  openComingSoon: (title: string, subtitle?: string) => void;
+  closeComingSoon: () => void;
   setIsDirectoryOpen: (open: boolean) => void;
   toggleDirectory: () => void;
   setIsControlsOpen: (open: boolean) => void;
@@ -28,10 +30,15 @@ interface LobbyState {
   clearTeleport: () => void;
   startTransition: (message: string, destination: string) => void;
   cancelTransition: () => void;
+
+  // Backward compatibility alias for tests
+  inspectedDoor: AnyTargetable | null;
+  setInspectedDoor: (door: AnyTargetable | null) => void;
 }
 
 export const useLobbyStore = create<LobbyState>((set) => ({
   targetedDoor: null,
+  comingSoonItem: null,
   inspectedDoor: null,
   isDirectoryOpen: false,
   isControlsOpen: false,
@@ -43,7 +50,28 @@ export const useLobbyStore = create<LobbyState>((set) => ({
   transitionDestination: null,
 
   setTargetedDoor: (door) => set({ targetedDoor: door }),
-  setInspectedDoor: (door) => set({ inspectedDoor: door, isDirectoryOpen: false }),
+  openComingSoon: (title, subtitle) =>
+    set({
+      comingSoonItem: { title, subtitle },
+      isDirectoryOpen: false,
+      inspectedDoor: null,
+    }),
+  closeComingSoon: () => set({ comingSoonItem: null }),
+  setInspectedDoor: (door) => {
+    if (door && (door.status === "coming_soon" || !("isAvailable" in door) || !door.isAvailable)) {
+      set({
+        comingSoonItem: {
+          title: door.name,
+          subtitle: "subtitle" in door ? (door.subtitle as string) : "Under development",
+        },
+        inspectedDoor: door,
+        isDirectoryOpen: false,
+      });
+    } else {
+      set({ inspectedDoor: door, isDirectoryOpen: false });
+    }
+  },
+
   setIsDirectoryOpen: (open) => set({ isDirectoryOpen: open }),
   toggleDirectory: () => set((s) => ({ isDirectoryOpen: !s.isDirectoryOpen })),
   setIsControlsOpen: (open) => set({ isControlsOpen: open }),
@@ -55,6 +83,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
     set({
       teleportTarget: { position: point.position, yaw: point.yaw },
       isDirectoryOpen: false,
+      comingSoonItem: null,
       inspectedDoor: null,
     }),
 
@@ -62,6 +91,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
     set({
       teleportTarget: { position, yaw },
       isDirectoryOpen: false,
+      comingSoonItem: null,
       inspectedDoor: null,
     }),
 
@@ -73,6 +103,7 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       transitionMessage: message,
       transitionDestination: destination,
       isDirectoryOpen: false,
+      comingSoonItem: null,
       inspectedDoor: null,
     }),
 
@@ -83,4 +114,3 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       transitionDestination: null,
     }),
 }));
-

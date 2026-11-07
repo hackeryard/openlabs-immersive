@@ -5,15 +5,16 @@ import { useThree, useFrame } from "@react-three/fiber";
 import { RigidBody, CapsuleCollider, RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
 import { useKeyboardInput } from "@/features/player/hooks/useKeyboardInput";
-import { useRuntimeStore } from "@/features/runtime/store/useRuntimeStore";
 import { useLobbyStore } from "../store/useLobbyStore";
-import { LobbyDoor } from "../types";
+import { DepartmentGate, ExperimentDoor, LobbyDoor } from "../types";
 
 interface LobbyPlayerProps {
   initialPosition?: [number, number, number];
   walkSpeed?: number;
   sprintSpeed?: number;
   mouseSensitivity?: number;
+  // If in Chemistry Lobby, threshold entry target is titration door
+  doorThresholdTarget?: { x: number; z: number; destination: string; message: string };
 }
 
 export function LobbyPlayer({
@@ -21,23 +22,30 @@ export function LobbyPlayer({
   walkSpeed = 4.2,
   sprintSpeed = 7.0,
   mouseSensitivity = 0.0022,
+  doorThresholdTarget = {
+    x: 0,
+    z: -9.8,
+    destination: "/chemistry",
+    message: "Entering Chemistry Department...",
+  },
 }: LobbyPlayerProps) {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
   const { camera, scene, gl } = useThree();
 
   const isDirectoryOpen = useLobbyStore((s) => s.isDirectoryOpen);
+  const comingSoonItem = useLobbyStore((s) => s.comingSoonItem);
   const inspectedDoor = useLobbyStore((s) => s.inspectedDoor);
   const isTransitioning = useLobbyStore((s) => s.isTransitioning);
   const teleportTarget = useLobbyStore((s) => s.teleportTarget);
   const clearTeleport = useLobbyStore((s) => s.clearTeleport);
   const setTargetedDoor = useLobbyStore((s) => s.setTargetedDoor);
-  const setInspectedDoor = useLobbyStore((s) => s.setInspectedDoor);
+  const openComingSoon = useLobbyStore((s) => s.openComingSoon);
   const toggleDirectory = useLobbyStore((s) => s.toggleDirectory);
   const startTransition = useLobbyStore((s) => s.startTransition);
   const setPlayerPos = useLobbyStore((s) => s.setPlayerPos);
   const setPlayerHeading = useLobbyStore((s) => s.setPlayerHeading);
 
-  const isModalOpen = isDirectoryOpen || Boolean(inspectedDoor) || isTransitioning;
+  const isModalOpen = isDirectoryOpen || Boolean(comingSoonItem) || Boolean(inspectedDoor) || isTransitioning;
   const keys = useKeyboardInput(!isModalOpen);
 
   // Rotation angles
@@ -50,7 +58,7 @@ export function LobbyPlayer({
   const lastInteractTimeRef = useRef(0);
   const lastHeadingUpdateTimeRef = useRef(0);
 
-  // Handle Mouse Look
+  // Mouse Look
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!document.pointerLockElement) return;
@@ -69,7 +77,7 @@ export function LobbyPlayer({
     };
   }, [mouseSensitivity]);
 
-  // Handle Hotkeys: Tab for Directory, M for Map, Escape to free cursor
+  // Hotkeys: Tab/M for Directory, Escape to close modals
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Tab" || e.code === "KeyM") {
@@ -83,6 +91,8 @@ export function LobbyPlayer({
       if (e.code === "Escape") {
         if (useLobbyStore.getState().isDirectoryOpen) {
           useLobbyStore.getState().setIsDirectoryOpen(false);
+        } else if (useLobbyStore.getState().comingSoonItem) {
+          useLobbyStore.getState().closeComingSoon();
         } else if (useLobbyStore.getState().inspectedDoor) {
           useLobbyStore.getState().setInspectedDoor(null);
         }
@@ -93,7 +103,7 @@ export function LobbyPlayer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleDirectory]);
 
-  // Handle Teleportation Target
+  // Teleport Target handling
   useEffect(() => {
     if (teleportTarget && rigidBodyRef.current) {
       const [tx, ty, tz] = teleportTarget.position;
@@ -105,7 +115,7 @@ export function LobbyPlayer({
     }
   }, [teleportTarget, clearTeleport]);
 
-  // Per-Frame Physics, Camera, Raycasting, and Proximity Detection
+  // Frame Update
   useFrame(() => {
     if (!rigidBodyRef.current) return;
 
@@ -115,11 +125,11 @@ export function LobbyPlayer({
     camera.rotation.x = pitchRef.current;
     camera.rotation.z = 0;
 
-    // 2. Sync Camera position to player physics body
+    // 2. Sync Camera position to physics body
     const pos = rigidBodyRef.current.translation();
     camera.position.set(pos.x, pos.y + 0.65, pos.z);
 
-    // Update store player position periodically (every ~10 frames)
+    // Update coordinates in store periodically
     const now = performance.now();
     if (now - lastHeadingUpdateTimeRef.current > 120) {
       setPlayerPos([pos.x, pos.y, pos.z]);
@@ -127,7 +137,7 @@ export function LobbyPlayer({
       lastHeadingUpdateTimeRef.current = now;
     }
 
-    // 3. Fallback respawn if fallen out of bounds
+    // 3. Fallback respawn
     if (pos.y < -5) {
       rigidBodyRef.current.setTranslation(
         { x: initialPosition[0], y: initialPosition[1] + 1, z: initialPosition[2] },
@@ -137,7 +147,7 @@ export function LobbyPlayer({
       return;
     }
 
-    // 4. Movement handling if not in modal
+    // 4. Movement handling
     if (!isModalOpen) {
       const { forward, backward, left, right, sprint, interact } = keys.current;
 
@@ -178,46 +188,47 @@ export function LobbyPlayer({
       const currentLinvel = rigidBodyRef.current.linvel();
       rigidBodyRef.current.setLinvel({ x: moveX, y: currentLinvel.y, z: moveZ }, true);
 
-      // 5. Intelligent Raycasting: Detect doors & kiosks in front of camera
+      // 5. Intelligent Raycasting: Detect Gates, Doors, and Kiosks
       raycasterRef.current.setFromCamera(centerScreen.current, camera);
-      raycasterRef.current.far = 4.0;
+      raycasterRef.current.far = 4.2;
 
       const intersects = raycasterRef.current.intersectObjects(scene.children, true);
-      let foundDoor: LobbyDoor | null = null;
+      let foundTarget: any = null;
 
       for (const hit of intersects) {
         let currentObj: THREE.Object3D | null = hit.object;
 
         while (currentObj && currentObj !== scene) {
-          if (currentObj.userData && currentObj.userData.doorData) {
-            foundDoor = currentObj.userData.doorData as LobbyDoor;
+          if (currentObj.userData && (currentObj.userData.gateData || currentObj.userData.doorData)) {
+            foundTarget = currentObj.userData.gateData || currentObj.userData.doorData;
             break;
           }
           currentObj = currentObj.parent;
         }
 
-        if (foundDoor) break;
+        if (foundTarget) break;
       }
 
-      setTargetedDoor(foundDoor);
+      setTargetedDoor(foundTarget);
 
       // 6. Interaction Trigger on key [E]
       if (interact && now - lastInteractTimeRef.current > 400) {
         lastInteractTimeRef.current = now;
 
-        if (foundDoor) {
-          if (foundDoor.id === "station-kiosk-01") {
+        if (foundTarget) {
+          if (foundTarget.id === "station-kiosk-01") {
             toggleDirectory();
             if (document.pointerLockElement) {
               document.exitPointerLock();
             }
-          } else if (foundDoor.destinationUrl && foundDoor.status === "active") {
+          } else if (foundTarget.isAvailable && foundTarget.destinationUrl) {
             startTransition(
-              `Entering ${foundDoor.name}... Preparing laboratory workstation.`,
-              foundDoor.destinationUrl
+              `Entering ${foundTarget.name}...`,
+              foundTarget.destinationUrl
             );
           } else {
-            setInspectedDoor(foundDoor);
+            // Unavailable Gate or Lab: Simply show clean "Coming Soon" modal!
+            openComingSoon(foundTarget.name, "Under development for upcoming release");
             if (document.pointerLockElement) {
               document.exitPointerLock();
             }
@@ -225,14 +236,12 @@ export function LobbyPlayer({
         }
       }
 
-      // 7. Threshold Walk-Through Proximity for Door 101 (Acid-Base Titration)
-      // If player walks directly to Door 101 threshold (within 1.8m and moving forward)
-      const distToTitrationDoor = Math.hypot(pos.x - 0, pos.z - (-20));
-      if (distToTitrationDoor < 2.0 && forward && !isTransitioning) {
-        startTransition(
-          "Entering Acid-Base Titration Laboratory... Initializing virtual apparatus.",
-          "/chemistry/titration"
-        );
+      // 7. Threshold Proximity Auto-Entry
+      if (doorThresholdTarget && forward && !isTransitioning) {
+        const dist = Math.hypot(pos.x - doorThresholdTarget.x, pos.z - doorThresholdTarget.z);
+        if (dist < 1.8) {
+          startTransition(doorThresholdTarget.message, doorThresholdTarget.destination);
+        }
       }
     }
   });
@@ -251,4 +260,3 @@ export function LobbyPlayer({
     </RigidBody>
   );
 }
-
