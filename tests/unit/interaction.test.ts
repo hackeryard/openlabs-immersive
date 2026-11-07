@@ -208,5 +208,52 @@ describe("Generic Laboratory Interaction System", () => {
       useInteractionStore.getState().closeInspection();
       expect(useInteractionStore.getState().inspectedObject).toBeNull();
     });
+
+    it("should mount equipment onto stand, retain visibility, and prevent E-pickup until unmounted with U", () => {
+      // 1. Pick up burette
+      const picked = useInteractionStore.getState().pickup("burette-50");
+      expect(picked).toBe(true);
+      expect(useInteractionStore.getState().heldItem?.id).toBe("burette-50");
+
+      // 2. Target stand and mount with placeHeldItem (Q)
+      const stand = registry.get("stand-burette")!;
+      useInteractionStore.getState().setTargetedObject({ ...stand, distance: 1.2 });
+      const mounted = useInteractionStore.getState().placeHeldItem();
+      expect(mounted).toBe(true);
+      expect(useInteractionStore.getState().heldItem).toBeNull();
+
+      // 3. Verify registry reflects mounted position and isHeld is false
+      const buretteInRegistry = registry.get("burette-50")!;
+      expect(buretteInRegistry.isHeld).toBe(false);
+      expect(buretteInRegistry.position[1]).toBeGreaterThan(1.2); // Mount clamp height
+
+      // 4. While mounted, picking up directly with E must be rejected (must use U to unmount)
+      const pickupAttempt = useInteractionStore.getState().pickup("burette-50");
+      expect(pickupAttempt).toBe(false);
+      expect(useInteractionStore.getState().notification).toContain("Apparatus is mounted");
+
+      // 5. Unmount with U (unmountTargeted)
+      const unmounted = useInteractionStore.getState().unmountTargeted();
+      expect(unmounted).toBe(true);
+      expect(buretteInRegistry.isHeld).toBe(false);
+      expect(buretteInRegistry.position[1]).toBeCloseTo(0.96); // Restored to benchtop height
+
+      // 6. Now that it is unmounted on the workbench, picking up with E succeeds
+      const pickupAfterUnmount = useInteractionStore.getState().pickup("burette-50");
+      expect(pickupAfterUnmount).toBe(true);
+      expect(useInteractionStore.getState().heldItem?.id).toBe("burette-50");
+    });
+
+    it("should deliver reagents via deliverReagent (Space)", () => {
+      // Pick up Phenolphthalein bottle
+      useInteractionStore.getState().pickup("bottle-phenolphthalein");
+      const stand = registry.get("stand-burette")!;
+      useInteractionStore.getState().setTargetedObject({ ...stand, distance: 1.2 });
+
+      // Deliver indicator with Space
+      const delivered = useInteractionStore.getState().deliverReagent();
+      expect(delivered).toBe(true);
+      expect(useInteractionStore.getState().notification).toContain("Phenolphthalein");
+    });
   });
 });

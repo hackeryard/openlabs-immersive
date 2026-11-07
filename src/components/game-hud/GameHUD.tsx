@@ -60,6 +60,9 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   const notification = useInteractionStore((s) => s.notification);
   const pickup = useInteractionStore((s) => s.pickup);
   const placeHeldItem = useInteractionStore((s) => s.placeHeldItem);
+  const unmountTargeted = useInteractionStore((s) => s.unmountTargeted);
+  const deliverReagent = useInteractionStore((s) => s.deliverReagent);
+  const dispenseDrop = useInteractionStore((s) => s.dispenseDrop);
   const inspect = useInteractionStore((s) => s.inspect);
 
   const isLabCoatEquipped = useInventoryStore((s) => s.isLabCoatEquipped);
@@ -67,6 +70,7 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
   const isGlovesEquipped = useInventoryStore((s) => s.isGlovesEquipped);
   const isInventoryOpen = useInventoryStore((s) => s.isInventoryOpen);
   const isSafetyModalOpen = useInventoryStore((s) => s.isSafetyModalOpen);
+  const mountedApparatus = useInventoryStore((s) => s.mountedApparatus);
   const toggleInventory = useInventoryStore((s) => s.toggleInventory);
   const openSafetyModal = useInventoryStore((s) => s.openSafetyModal);
   const closeSafetyModal = useInventoryStore((s) => s.closeSafetyModal);
@@ -166,6 +170,28 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
     }
   }
 
+  const hasMountedItemOnStand = Boolean(
+    mountedApparatus["burette-50"] ||
+    mountedApparatus["flask-conical-250"] ||
+    Object.keys(mountedApparatus).length > 0
+  );
+
+  const isTargetingMountedItem =
+    (targetedObject?.id === "burette-50" && Boolean(mountedApparatus["burette-50"])) ||
+    (targetedObject?.id === "flask-conical-250" && Boolean(mountedApparatus["flask-conical-250"])) ||
+    (targetedObject?.id === "stand-burette" && hasMountedItemOnStand);
+
+  const isReagentInHand =
+    heldItem?.id === "bottle-phenolphthalein" ||
+    heldItem?.id === "pipette-25" ||
+    heldItem?.id === "bottle-naoh" ||
+    heldItem?.id === "bottle-hcl";
+
+  const isTargetingReagentVessel =
+    targetedObject?.id === "flask-conical-250" ||
+    targetedObject?.id === "burette-50" ||
+    isTargetingStand;
+
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-hidden">
       {/* =========================================================================
@@ -254,54 +280,97 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
 
         {/* Dynamic Action Prompt Card */}
         {!anyModalOpen && (
-          <div className="absolute top-[56%] flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 pointer-events-auto">
-            {/* Condition 1: Holding an item and targeting a valid placement surface or apparatus mount */}
-            {heldItem && (targetedSurface || isTargetingStand) && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  placeHeldItem();
-                }}
-                className="flex items-center gap-3 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
-                  E
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-white">
-                    {mountActionLabel}: <span className="text-emerald-400">{heldItem.name}</span>
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    Target: {targetedSurface?.surfaceName || targetedObject?.name || "Apparatus Stand"}
-                  </p>
-                </div>
-              </button>
-            )}
-
-            {/* Condition 2: Targeting an item or station without placement mode */}
-            {targetedObject && (!heldItem || (!targetedSurface && !isTargetingStand)) && (
-              <div className="flex items-center gap-2">
-                {/* Pick up / Mount button (if pickable) */}
-                {targetedObject.isPickable && (
+          <div className="absolute top-[56%] flex flex-col items-center gap-2 animate-in fade-in zoom-in-95 duration-150 pointer-events-auto">
+            {/* Condition 1: Holding an item -> Mount to Stand / Place on Surface [Q] & Deliver Reagent [Space] */}
+            {heldItem && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {/* Mount or Place [Q] */}
+                {(targetedSurface || isTargetingStand) && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!heldItem) pickup(targetedObject.id);
+                      placeHeldItem();
                     }}
-                    disabled={Boolean(heldItem)}
-                    className={`flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 shadow-2xl backdrop-blur-md transition text-left ${
-                      heldItem
-                        ? "border-slate-800 bg-slate-950/60 opacity-60 cursor-not-allowed"
-                        : "border-emerald-500/50 bg-slate-950/90 hover:bg-slate-900 hover:border-emerald-400 cursor-pointer"
-                    }`}
+                    className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
+                      Q
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        {mountActionLabel}: <span className="text-emerald-400">{heldItem.name}</span>
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Target: {targetedSurface?.surfaceName || targetedObject?.name || "Apparatus Stand"}
+                      </p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Chemical Reagent Delivery Action [Space] */}
+                {isReagentInHand && isTargetingReagentVessel && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deliverReagent();
+                    }}
+                    className="flex items-center gap-2.5 rounded-2xl border border-indigo-500/60 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-indigo-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 px-2 items-center justify-center rounded-lg bg-indigo-500 font-bold text-xs text-white shadow">
+                      Space
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        {heldItem.id === "bottle-phenolphthalein"
+                          ? "Add 3 Drops Indicator"
+                          : heldItem.id === "bottle-hcl"
+                          ? "Fill Burette to 0.00 mL"
+                          : "Transfer 25.0 mL NaOH"}
+                      </p>
+                      <p className="text-[11px] text-indigo-300">
+                        {heldItem.id === "bottle-phenolphthalein"
+                          ? "Phenolphthalein pH Indicator into Flask"
+                          : heldItem.id === "bottle-hcl"
+                          ? "Standardized 0.100 M Titrant"
+                          : "Aliquot analyte into Conical Flask"}
+                      </p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Rotate Item [R] */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    rotateHeldItem(Math.PI / 4);
+                  }}
+                  className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-slate-500 text-left cursor-pointer"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-700 font-bold text-xs text-slate-200 shadow">
+                    R
+                  </span>
+                  <span className="text-xs text-slate-300">Rotate</span>
+                </button>
+              </div>
+            )}
+
+            {/* Condition 2: Empty-handed -> Pick up [E], Unmount [U], Dispense Drop [E], Stopcock [T], Meniscus [M], Inspect [F] */}
+            {!heldItem && targetedObject && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {/* Pick up button [E] (Only if unmounted & pickable) */}
+                {targetedObject.isPickable && !mountedApparatus[targetedObject.id] && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickup(targetedObject.id);
+                    }}
+                    className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 cursor-pointer"
                   >
                     <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
                       E
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-white">
-                        {heldItem ? "Hands Full" : "Pick up"}
-                      </p>
+                      <p className="text-xs font-semibold text-white">Pick up</p>
                       <p className="text-[11px] text-slate-400">
                         <span className="text-emerald-400 font-medium">{targetedObject.name}</span> • {targetedObject.distance}m
                       </p>
@@ -309,7 +378,26 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                   </button>
                 )}
 
-                {/* Safety Station Access Shortcut on E */}
+                {/* Unmount Apparatus [U] (When targeting mounted apparatus or stand with mounted apparatus) */}
+                {isTargetingMountedItem && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      unmountTargeted();
+                    }}
+                    className="flex items-center gap-2.5 rounded-2xl border border-amber-500/60 bg-slate-950/90 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-amber-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-500 font-bold text-xs text-slate-950 shadow">
+                      U
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Unmount Apparatus</p>
+                      <p className="text-[11px] text-amber-300">Set down onto workbench table</p>
+                    </div>
+                  </button>
+                )}
+
+                {/* Safety Station Access Shortcut [E] */}
                 {targetedObject.id === "station-safety" && (
                   <button
                     onClick={(e) => {
@@ -328,83 +416,13 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                   </button>
                 )}
 
-                {/* Add Indicator Action Shortcut */}
-                {heldItem?.id === "bottle-phenolphthalein" && (targetedObject.id === "flask-conical-250" || targetedObject.id === "stand-burette") && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addIndicatorToFlask("phenolphthalein");
-                      if (titrationCurrentStep.step === "add_indicator") {
-                        useTitrationStore.getState().advanceStep();
-                      }
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-pink-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-pink-400 text-left cursor-pointer"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-pink-500 font-bold text-xs text-slate-950 shadow">
-                      E
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-white">Add 3 Drops Indicator</p>
-                      <p className="text-[11px] text-pink-300">Phenolphthalein pH Indicator</p>
-                    </div>
-                  </button>
-                )}
-
-                {/* Pipette Delivery Shortcut */}
-                {(heldItem?.id === "pipette-25" || heldItem?.id === "bottle-naoh") && (targetedObject.id === "flask-conical-250" || targetedObject.id === "stand-burette") && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pipetteAnalyteToFlask();
-                      if (titrationCurrentStep.step === "pipette_analyte") {
-                        useTitrationStore.getState().advanceStep();
-                      }
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
-                      E
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-white">Transfer 25.0 mL NaOH</p>
-                      <p className="text-[11px] text-sky-300">Deliver analyte to conical flask</p>
-                    </div>
-                  </button>
-                )}
-
-                {/* Fill Burette Shortcut */}
-                {heldItem?.id === "bottle-hcl" && (targetedObject.id === "burette-50" || targetedObject.id === "stand-burette") && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fillBuretteWithTitrant();
-                      if (titrationCurrentStep.step === "fill_burette") {
-                        useTitrationStore.getState().advanceStep();
-                      }
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500 font-bold text-xs text-slate-950 shadow">
-                      E
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-white">Fill Burette with HCl</p>
-                      <p className="text-[11px] text-emerald-300">Fill to 0.00 mL mark</p>
-                    </div>
-                  </button>
-                )}
-
                 {/* Burette Dropwise Dispense & Stopcock Shortcut */}
-                {!heldItem && (targetedObject.id === "burette-50" || targetedObject.id === "stand-burette") && (
-                  <div className="flex items-center gap-2">
+                {(targetedObject.id === "burette-50" || targetedObject.id === "stand-burette") && (
+                  <>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        dispenseBurette(0.05);
-                        const flaskMix = vesselMixtures["flask-conical-250"];
-                        if (flaskMix && flaskMix.pH <= 8.4 && titrationCurrentStep.step === "titrate_endpoint") {
-                          useTitrationStore.getState().advanceStep();
-                        }
+                        dispenseDrop();
                       }}
                       className="flex items-center gap-2 rounded-2xl border border-emerald-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-emerald-400 text-left cursor-pointer"
                     >
@@ -440,20 +458,20 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                           titrationCurrentStep.step === "final_reading" ? "final" : "initial"
                         );
                       }}
-                      className="flex items-center gap-2 rounded-2xl border border-sky-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                      className="flex items-center gap-2 rounded-2xl border border-purple-500/50 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-purple-400 text-left cursor-pointer"
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-500 font-bold text-xs text-white shadow">
                         M
                       </span>
                       <div>
                         <p className="text-xs font-semibold text-white">Meniscus Reader</p>
-                        <p className="text-[11px] text-sky-300">Class A View</p>
+                        <p className="text-[11px] text-purple-300">Class A View</p>
                       </div>
                     </button>
-                  </div>
+                  </>
                 )}
 
-                {/* Inspect button */}
+                {/* Inspect button [F] */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -463,9 +481,9 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                       inspect(targetedObject);
                     }
                   }}
-                  className="flex items-center gap-2 rounded-2xl border border-sky-500/40 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                  className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-950/90 px-3.5 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-slate-500 text-left cursor-pointer"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-700 font-bold text-xs text-slate-200 shadow">
                     F
                   </span>
                   <div>
@@ -780,23 +798,21 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
           <span>•</span>
           <span><strong className="text-sky-300 font-bold">WASD</strong> Move</span>
           <span>•</span>
-          <span><strong className="text-sky-300 font-bold">Shift</strong> Sprint</span>
+          <span><strong className="text-emerald-400 font-bold">E</strong> Pick Up / Dispense</span>
           <span>•</span>
-          <span><strong className="text-emerald-400 font-bold">E</strong> Action / Pick</span>
+          <span><strong className="text-emerald-400 font-bold">Q</strong> Mount / Place</span>
+          <span>•</span>
+          <span><strong className="text-amber-400 font-bold">U</strong> Unmount</span>
+          <span>•</span>
+          <span><strong className="text-indigo-400 font-bold">Space</strong> Deliver Reagent</span>
+          <span>•</span>
+          <span><strong className="text-sky-400 font-bold">T</strong> Stopcock</span>
+          <span>•</span>
+          <span><strong className="text-purple-400 font-bold">M</strong> Meniscus</span>
           <span>•</span>
           <span><strong className="text-sky-400 font-bold">F</strong> Inspect</span>
           <span>•</span>
-          <span><strong className="text-sky-400 font-bold">R</strong> Rotate</span>
-          <span>•</span>
-          <span><strong className="text-sky-400 font-bold">I</strong> Inventory</span>
-          <span>•</span>
-          <span><strong className="text-sky-400 font-bold">G</strong> Guide</span>
-          <span>•</span>
-          <span><strong className="text-sky-400 font-bold">M</strong> Meniscus</span>
-          <span>•</span>
-          <span><strong className="text-emerald-400 font-bold">C</strong> Workbench</span>
-          <span>•</span>
-          <span><strong className="text-emerald-400 font-bold">T</strong> Stopcock</span>
+          <span><strong className="text-slate-300 font-bold">G</strong> Guide</span>
           <span>•</span>
           <span className="text-amber-300 font-semibold"><strong className="text-amber-400 font-bold">Hold Alt</strong> to Free Cursor</span>
         </div>

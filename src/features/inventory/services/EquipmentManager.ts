@@ -125,7 +125,7 @@ export class EquipmentManager {
   /**
    * Unmounts an equipment item from its parent support apparatus.
    */
-  public unmount(equipmentId: string): { success: boolean; message: string } {
+  public unmount(equipmentId: string): { success: boolean; message: string; unmountPosition?: [number, number, number] } {
     const item = this.equipmentMap.get(equipmentId);
     if (!item || !item.isMounted || !item.mountedParentId || !item.mountedSlotId) {
       return { success: false, message: `Item '${equipmentId}' is not currently mounted.` };
@@ -143,9 +143,21 @@ export class EquipmentManager {
     item.mountedParentId = undefined;
     item.mountedSlotId = undefined;
 
+    // Place safely on the bench surface right beside the support stand
+    const unmountPos: [number, number, number] = support
+      ? [
+          support.currentPosition[0] + (item.modelType === "burette" ? 0.35 : -0.35),
+          0.96,
+          support.currentPosition[2],
+        ]
+      : [...item.defaultPosition];
+
+    item.currentPosition = unmountPos;
+
     return {
       success: true,
       message: `Unmounted ${item.name}.`,
+      unmountPosition: unmountPos,
     };
   }
 
