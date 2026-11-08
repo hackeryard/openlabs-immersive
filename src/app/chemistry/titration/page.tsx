@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { ArrowLeft, Loader2, FlaskConical } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Acid-Base Titration Lab — OpenLabs Immersive",
@@ -32,44 +31,8 @@ const ImmersiveRuntime = dynamic(
 
 export default function TitrationLabPage() {
   return (
-    <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
-      {/* Top HUD Bar */}
-      <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900/50 px-6 backdrop-blur">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Return to Lobby</span>
-          </Link>
-          <div className="h-4 w-px bg-slate-800" />
-          <Link
-            href="/chemistry"
-            className="text-xs text-slate-400 hover:text-slate-200"
-          >
-            Chemistry Hub
-          </Link>
-          <div className="h-4 w-px bg-slate-800" />
-          <div className="flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-sky-400" />
-            <span className="text-sm font-semibold text-white">
-              Acid-Base Titration Workstation
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-mono font-medium text-sky-400">
-            Runtime v0.1.0
-          </span>
-        </div>
-      </header>
-
-      {/* Main Simulation Viewport */}
-      <main className="flex-1 p-4 lg:p-6">
-        <ImmersiveRuntime />
-      </main>
+    <div className="relative h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+      <ImmersiveRuntime />
     </div>
   );
 }

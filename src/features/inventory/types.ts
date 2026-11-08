@@ -34,7 +34,9 @@ export type EquipmentModelType =
   | "wash-bottle"
   | "bottle-amber"
   | "bottle-clear"
-  | "dropper";
+  | "dropper"
+  | "funnel"
+  | "white-tile";
 
 export interface MountSlot {
   slotId: string;

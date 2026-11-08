@@ -284,11 +284,11 @@ describe("Phase 6 - Titration Workflow & Stoichiometric Evaluation", () => {
     it("should expose workflow actions and update modal open states", () => {
       const store = useTitrationStore.getState();
 
-      expect(store.isGuideOpen).toBe(true);
+      expect(store.isGuideOpen).toBe(false);
       store.toggleGuide();
-      expect(useTitrationStore.getState().isGuideOpen).toBe(false);
-      store.setGuideOpen(true);
       expect(useTitrationStore.getState().isGuideOpen).toBe(true);
+      store.setGuideOpen(false);
+      expect(useTitrationStore.getState().isGuideOpen).toBe(false);
 
       // Open Meniscus reader
       store.openMeniscusReader("initial");

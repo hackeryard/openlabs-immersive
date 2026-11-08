@@ -1,11 +1,92 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { InteractableObject } from "../types";
 import { useInteractionStore } from "../store/useInteractionStore";
 import { useSimulationStore } from "@/features/simulation/store/useSimulationStore";
+
+/**
+ * Animated falling liquid droplets when burette stopcock is open
+ */
+function FallingDroplets({ isFlowing }: { isFlowing: boolean }) {
+  const d1 = useRef<THREE.Mesh>(null);
+  const d2 = useRef<THREE.Mesh>(null);
+  const d3 = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    if (!isFlowing) return;
+    const t = state.clock.elapsedTime * 6;
+    const p1 = t % 1;
+    const p2 = (t + 0.33) % 1;
+    const p3 = (t + 0.66) % 1;
+
+    if (d1.current) d1.current.position.y = -0.01 - p1 * 0.28;
+    if (d2.current) d2.current.position.y = -0.01 - p2 * 0.28;
+    if (d3.current) d3.current.position.y = -0.01 - p3 * 0.28;
+  });
+
+  if (!isFlowing) return null;
+
+  return (
+    <group>
+      <mesh ref={d1} position={[0, -0.02, 0]}>
+        <sphereGeometry args={[0.0035, 8, 8]} />
+        <meshStandardMaterial color="#38bdf8" transparent opacity={0.85} roughness={0.1} />
+      </mesh>
+      <mesh ref={d2} position={[0, -0.10, 0]}>
+        <sphereGeometry args={[0.0035, 8, 8]} />
+        <meshStandardMaterial color="#38bdf8" transparent opacity={0.85} roughness={0.1} />
+      </mesh>
+      <mesh ref={d3} position={[0, -0.18, 0]}>
+        <sphereGeometry args={[0.0035, 8, 8]} />
+        <meshStandardMaterial color="#38bdf8" transparent opacity={0.85} roughness={0.1} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Dynamic swirling liquid mesh inside conical flask
+ */
+function SwirlingFlaskLiquid({
+  volume,
+  color,
+  opacity,
+  isSwirling,
+}: {
+  volume: number;
+  color: string;
+  opacity: number;
+  isSwirling: boolean;
+}) {
+  const liquidRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    if (!liquidRef.current) return;
+    if (isSwirling) {
+      const wobble = Math.sin(state.clock.elapsedTime * 12) * 0.012;
+      liquidRef.current.scale.set(1 + wobble, 1, 1 - wobble);
+    } else {
+      liquidRef.current.scale.set(1, 1, 1);
+    }
+  });
+
+  const liquidHeight = Math.max(0.012, Math.min(0.12, (volume / 250.0) * 0.12));
+
+  return (
+    <mesh ref={liquidRef} position={[0, 0.01 + liquidHeight / 2, 0]}>
+      <cylinderGeometry args={[0.045, 0.086, liquidHeight, 18]} />
+      <meshStandardMaterial
+        color={color || "#e0f2fe"}
+        transparent
+        opacity={opacity || 0.7}
+        roughness={0.1}
+      />
+    </mesh>
+  );
+}
 
 interface InteractiveItemMeshProps {
   object: InteractableObject;
@@ -31,6 +112,13 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
       meshRef.current.scale.set(1, 1, 1);
     }
   });
+
+  // Dynamic position sync whenever object position coordinates change
+  useEffect(() => {
+    if (meshRef.current) {
+      meshRef.current.position.set(object.position[0], object.position[1], object.position[2]);
+    }
+  }, [object.position]);
 
   if (isHeld) {
     return null; // Do not render in world while held in student's hand
@@ -110,13 +198,8 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
             </mesh>
           )}
 
-          {/* Droplet animation when stopcock is open */}
-          {isStopcockOpen && (
-            <mesh position={[0, -0.04, 0]}>
-              <sphereGeometry args={[0.004, 8, 8]} />
-              <meshStandardMaterial color="#38bdf8" transparent opacity={0.8} />
-            </mesh>
-          )}
+          {/* Animated liquid droplets flowing when stopcock is open */}
+          <FallingDroplets isFlowing={isStopcockOpen} />
 
           {/* Graduated glass column */}
           <mesh position={[0, 0.35, 0]} castShadow>
@@ -160,30 +243,14 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "flask" && (
         <group>
-          {/* Dynamic liquid in conical flask */}
+          {/* Dynamic swirling liquid in conical flask */}
           {mixture && mixture.volume > 0 && (
-            <mesh
-              position={[
-                0,
-                0.01 + Math.min(0.12, (mixture.volume / 250.0) * 0.12) / 2,
-                0,
-              ]}
-            >
-              <cylinderGeometry
-                args={[
-                  0.045,
-                  0.086,
-                  Math.max(0.01, Math.min(0.12, (mixture.volume / 250.0) * 0.12)),
-                  18,
-                ]}
-              />
-              <meshStandardMaterial
-                color={mixture.color || "#e0f2fe"}
-                transparent
-                opacity={mixture.opacity || 0.7}
-                roughness={0.1}
-              />
-            </mesh>
+            <SwirlingFlaskLiquid
+              volume={mixture.volume}
+              color={mixture.color}
+              opacity={mixture.opacity}
+              isSwirling={isStopcockOpen}
+            />
           )}
 
           {/* Conical vessel body */}
@@ -504,6 +571,61 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           <mesh position={[0, 0.14, 0]}>
             <sphereGeometry args={[0.022, 12, 12]} />
             <meshStandardMaterial color="#0f172a" roughness={0.9} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          13. 50 mm BOROSILICATE GLASS FUNNEL
+          ===================================================================== */}
+      {modelType === "funnel" && (
+        <group>
+          {/* Upper conical funnel cup */}
+          <mesh position={[0, 0.045, 0]} castShadow>
+            <coneGeometry args={[0.042, 0.05, 18, 1, true]} />
+            <meshStandardMaterial
+              color="#e0f2fe"
+              transparent
+              opacity={0.65}
+              roughness={0.1}
+              metalness={0.1}
+              side={THREE.DoubleSide}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.35 : 0}
+            />
+          </mesh>
+          {/* Narrow stem delivery tube */}
+          <mesh position={[0, -0.012, 0]}>
+            <cylinderGeometry args={[0.005, 0.004, 0.05, 16]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} roughness={0.1} />
+          </mesh>
+          {/* Rim ring */}
+          <mesh position={[0, 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.042, 0.002, 8, 24]} />
+            <meshStandardMaterial color="#bae6fd" transparent opacity={0.75} roughness={0.1} />
+          </mesh>
+        </group>
+      )}
+
+      {/* =====================================================================
+          14. WHITE CONTRAST CERAMIC TILE
+          ===================================================================== */}
+      {modelType === "white-tile" && (
+        <group>
+          <mesh position={[0, 0.006, 0]} receiveShadow>
+            <boxGeometry args={[0.18, 0.012, 0.18]} />
+            <meshStandardMaterial
+              color="#ffffff"
+              roughness={0.15}
+              metalness={0.05}
+              emissive={isTargeted ? "#10b981" : "#000000"}
+              emissiveIntensity={isTargeted ? 0.3 : 0}
+            />
+          </mesh>
+          {/* Subtle beveled top plate */}
+          <mesh position={[0, 0.012, 0]}>
+            <boxGeometry args={[0.17, 0.002, 0.17]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.1} metalness={0.08} />
           </mesh>
         </group>
       )}

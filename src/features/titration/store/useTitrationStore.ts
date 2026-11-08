@@ -43,7 +43,7 @@ export const useTitrationStore = create<TitrationState>((set, get) => {
     currentStep: manager.getCurrentStep(),
     stepIndex: manager.getCurrentStepIndex(),
     totalSteps: manager.getAllSteps().length,
-    isGuideOpen: true, // Visible by default to guide student
+    isGuideOpen: false, // Hidden by default - shows only when requested [G]
     isMeniscusModalOpen: false,
     meniscusReadingType: "initial",
     isCalculationModalOpen: false,

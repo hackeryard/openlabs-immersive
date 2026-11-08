@@ -14,7 +14,8 @@ export function LaboratoryItemsLayer() {
   const getVisibleItems = useCallback(() => {
     return registry
       .getAll()
-      .filter((o) => o.isPickable || o.metadata?.modelType === "burette-stand");
+      .filter((o) => o.isPickable || o.metadata?.modelType === "burette-stand" || o.metadata?.modelType === "white-tile")
+      .map((o) => ({ ...o, position: [...o.position] as [number, number, number] }));
   }, [registry]);
 
   const [items, setItems] = useState(getVisibleItems);
@@ -27,7 +28,10 @@ export function LaboratoryItemsLayer() {
   return (
     <group name="laboratory-items-layer">
       {items.map((item) => (
-        <InteractiveItemMesh key={item.id} object={item} />
+        <InteractiveItemMesh
+          key={`${item.id}-${item.position[0].toFixed(2)}-${item.position[1].toFixed(2)}-${item.position[2].toFixed(2)}`}
+          object={item}
+        />
       ))}
     </group>
   );

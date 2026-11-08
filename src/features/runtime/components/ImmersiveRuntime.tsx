@@ -62,7 +62,7 @@ export function ImmersiveRuntime() {
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl"
+      className="relative h-full w-full overflow-hidden bg-slate-950"
     >
       {/* 2D HUD, Quality Controls, Reticle, and Modals */}
       <GameHUD onLockPointer={handleLockPointer} />

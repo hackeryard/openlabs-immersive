@@ -94,6 +94,12 @@ export const useInventoryStore = create<InventoryState>((set, get) => {
         interactionRegistry.updatePosition(equipmentId, result.position);
         interactionRegistry.setHeld(equipmentId, false);
 
+        const regObj = interactionRegistry.get(equipmentId);
+        if (regObj && regObj.metadata) {
+          regObj.metadata.isMounted = true;
+          regObj.metadata.mountedParentId = parentId;
+        }
+
         const mountedItem = equipmentManager.get(equipmentId);
         set((s) => ({
           mountedApparatus: {
@@ -112,9 +118,18 @@ export const useInventoryStore = create<InventoryState>((set, get) => {
       const result = equipmentManager.unmount(equipmentId);
       if (result.success) {
         const item = equipmentManager.get(equipmentId);
-        if (item) {
-          interactionRegistry.updatePosition(equipmentId, item.currentPosition);
+        const pos = result.unmountPosition || (item ? item.currentPosition : undefined);
+        if (pos) {
+          interactionRegistry.updatePosition(equipmentId, pos);
         }
+        interactionRegistry.setHeld(equipmentId, false);
+
+        const regObj = interactionRegistry.get(equipmentId);
+        if (regObj && regObj.metadata) {
+          regObj.metadata.isMounted = false;
+          regObj.metadata.mountedParentId = undefined;
+        }
+
         set((s) => {
           const next = { ...s.mountedApparatus };
           delete next[equipmentId];

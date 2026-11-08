@@ -88,12 +88,57 @@ export function FirstPersonPlayer({
           } catch {}
         }
       } else if (e.key === "Escape" || e.code === "Escape") {
+        const titr = useTitrationStore.getState();
+        if (titr.isGuideOpen) {
+          titr.setGuideOpen(false);
+        }
         setIsHoldingFreeKey(true);
         if (document.pointerLockElement) {
           try {
             document.exitPointerLock();
           } catch {}
         }
+      }
+
+      // Hotkey 'Q' to Mount or Place Held Item
+      if (e.code === "KeyQ" || e.key === "q" || e.key === "Q") {
+        useInteractionStore.getState().placeHeldItem();
+      }
+
+      // Hotkey 'U' to Unmount Apparatus from Retort Stand
+      if (e.code === "KeyU" || e.key === "u" || e.key === "U") {
+        useInteractionStore.getState().unmountTargeted();
+      }
+
+      // Hotkey 'Space' for Chemical Reagent Delivery
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        useInteractionStore.getState().deliverReagent();
+      }
+
+      // Hotkey 'G' to Toggle Lab Protocol Guide
+      if (e.code === "KeyG" || e.key === "g" || e.key === "G") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.toggleGuide();
+        if (!titrationState.isGuideOpen && document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch {}
+        }
+      }
+
+      // Hotkey 'M' for Meniscus Magnifier Reader
+      if (e.code === "KeyM" || e.key === "m" || e.key === "M") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.openMeniscusReader(
+          titrationState.currentStep.step === "final_reading" ? "final" : "initial"
+        );
+      }
+
+      // Hotkey 'C' for Stoichiometric Calculation Workbench
+      if (e.code === "KeyC" || e.key === "c" || e.key === "C") {
+        const titrationState = useTitrationStore.getState();
+        titrationState.openCalculationModal();
       }
 
       // Hotkey 'I' for Inventory Drawer
@@ -290,104 +335,25 @@ export function FirstPersonPlayer({
       setTargetedObject(foundTarget);
       setTargetedSurface(foundSurface);
 
-      // 6. Interaction Action Execution on 'E'
+      // 6. Interaction Action Execution on 'E' (Pick up item / Dispense single drop)
       if (interact && Date.now() - lastInteractTimeRef.current > 350) {
         lastInteractTimeRef.current = Date.now();
 
         const currentHeld = useInteractionStore.getState().heldItem;
-        const eqManager = EquipmentManager.getInstance();
-        const titrationState = useTitrationStore.getState();
-        const simState = useSimulationStore.getState();
-
         const isTargetingStand = foundTarget?.id === "stand-burette" || foundSurface?.surfaceId === "stand-burette";
-        const isTargetingFlask = foundTarget?.id === "flask-conical-250";
         const isTargetingBurette = foundTarget?.id === "burette-50" || isTargetingStand;
 
-        // Action A: Safety Station
         if (foundTarget && foundTarget.id === "station-safety") {
           useInventoryStore.getState().openSafetyModal();
           if (document.pointerLockElement) {
             document.exitPointerLock();
           }
-        }
-        // Action B: Holding Burette -> Mount to Stand Clamp
-        else if (currentHeld && (currentHeld.id === "burette-50" || currentHeld.modelType === "burette") && isTargetingStand) {
-          const res = eqManager.mount(currentHeld.id, "stand-burette", "clamp");
-          if (res.success) {
-            useInteractionStore.getState().setHeldItem(null);
-            useInteractionStore.getState().setNotification("Mounted 50 mL Precision Glass Burette into Retort Clamp.");
-            if (titrationState.currentStep.step === "apparatus_assembly") {
-              titrationState.advanceStep();
-            }
-          } else {
-            useInteractionStore.getState().setNotification(res.message || "Could not mount burette.");
-          }
-        }
-        // Action C: Holding Conical Flask -> Position under Burette on Stand Base
-        else if (currentHeld && (currentHeld.id === "flask-conical-250" || currentHeld.modelType === "flask") && isTargetingStand) {
-          const res = eqManager.mount(currentHeld.id, "stand-burette", "base");
-          if (res.success) {
-            useInteractionStore.getState().setHeldItem(null);
-            useInteractionStore.getState().setNotification("Positioned Conical Flask onto Ceramic Contrast Base.");
-            if (titrationState.currentStep.step === "apparatus_assembly") {
-              titrationState.advanceStep();
-            }
-          } else {
-            useInteractionStore.getState().setNotification(res.message || "Could not position flask.");
-          }
-        }
-        // Action D: Holding Pipette or NaOH -> Transfer 25.0 mL NaOH aliquot into Flask
-        else if (currentHeld && (currentHeld.id === "pipette-25" || currentHeld.id === "bottle-naoh") && (isTargetingFlask || isTargetingStand)) {
-          const ok = simState.pipetteAnalyteToFlask();
-          if (ok) {
-            useInteractionStore.getState().setNotification("Transferred 25.00 mL NaOH analyte into Conical Flask.");
-            if (titrationState.currentStep.step === "pipette_analyte") {
-              titrationState.advanceStep();
-            }
-          }
-        }
-        // Action E: Holding Phenolphthalein Bottle -> Add 3 drops indicator to Flask
-        else if (currentHeld && currentHeld.id === "bottle-phenolphthalein" && (isTargetingFlask || isTargetingStand)) {
-          const ok = simState.addIndicatorToFlask("phenolphthalein");
-          if (ok) {
-            useInteractionStore.getState().setNotification("Added 3 drops Phenolphthalein indicator (solution turns pink).");
-            if (titrationState.currentStep.step === "add_indicator") {
-              titrationState.advanceStep();
-            }
-          }
-        }
-        // Action F: Holding HCl Titrant Bottle -> Fill Burette to 0.00 mL mark
-        else if (currentHeld && currentHeld.id === "bottle-hcl" && isTargetingBurette) {
-          const ok = simState.fillBuretteWithTitrant();
-          if (ok) {
-            useInteractionStore.getState().setNotification("Filled Burette to 0.00 mL mark with standardized 0.100 M HCl.");
-            if (titrationState.currentStep.step === "fill_burette") {
-              titrationState.advanceStep();
-            }
-          }
-        }
-        // Action G: Empty hands & targeting Burette/Stand -> Dispense 1 drop (0.05 mL)
-        else if (!currentHeld && isTargetingBurette && (titrationState.currentStep.step === "titrate_endpoint" || simState.experimentState.currentStep === "perform_titration" || isTargetingBurette)) {
-          const ok = simState.dispenseBurette(0.05);
-          if (ok) {
-            const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
-            if (flaskMix.pH <= 8.4) {
-              useInteractionStore.getState().setNotification(`Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Record final meniscus reading [M].`);
-              if (titrationState.currentStep.step === "titrate_endpoint") {
-                titrationState.advanceStep();
-              }
-            } else {
-              useInteractionStore.getState().setNotification(`Dispensed 1 drop (0.05 mL HCl). Flask pH: ${flaskMix.pH.toFixed(2)}`);
-            }
-          }
-        }
-        // Action H: Holding item and targeting valid placement surface
-        else if (currentHeld && foundSurface) {
-          placeHeldItem();
-        }
-        // Action I: Empty hands and targeting pickable item
-        else if (!currentHeld && foundTarget && foundTarget.isPickable) {
+        } else if (!currentHeld && isTargetingBurette) {
+          useInteractionStore.getState().dispenseDrop();
+        } else if (!currentHeld && foundTarget && foundTarget.isPickable) {
           pickup(foundTarget.id);
+        } else if (currentHeld) {
+          useInteractionStore.getState().setNotification("Hands full! Press [Q] to mount/place or [Space] to deliver reagent.");
         }
       }
     } else {
@@ -398,9 +364,37 @@ export function FirstPersonPlayer({
       setTargetedSurface(null);
     }
     // 7. Continuous Burette titrant dispensing when stopcock valve is open
-    if (useSimulationStore.getState().isStopcockOpen && Date.now() - lastDispenseTimeRef.current > 180) {
+    if (useSimulationStore.getState().isStopcockOpen && Date.now() - lastDispenseTimeRef.current > 150) {
       lastDispenseTimeRef.current = Date.now();
-      useSimulationStore.getState().dispenseBurette(0.05);
+      const sim = useSimulationStore.getState();
+      const buretteMix = sim.vesselMixtures["burette-50"];
+      if (!buretteMix || buretteMix.volume <= 0.01) {
+        sim.toggleStopcock();
+        useInteractionStore.getState().setNotification("Burette is empty! Stopcock closed automatically.");
+      } else {
+        const ok = sim.dispenseBurette(0.05);
+        if (ok) {
+          const flaskMix = EquipmentEngine.getInstance().getMixture("flask-conical-250");
+          const titr = useTitrationStore.getState();
+          if (flaskMix.pH <= 8.4 && flaskMix.pH >= 6.0) {
+            sim.toggleStopcock();
+            useInteractionStore.getState().setNotification(
+              `✨ Equivalence reached! (pH: ${flaskMix.pH.toFixed(2)}). Color changed to colorless. Record final reading [M].`
+            );
+            if (titr.currentStep.step === "titrate_endpoint") {
+              titr.advanceStep();
+            }
+          } else if (flaskMix.pH < 6.0) {
+            sim.toggleStopcock();
+            useInteractionStore.getState().setNotification(
+              `⚠️ Titration overshot (pH: ${flaskMix.pH.toFixed(2)}). Too much acid added.`
+            );
+            if (titr.currentStep.step === "titrate_endpoint") {
+              titr.advanceStep();
+            }
+          }
+        }
+      }
     }
   });
 

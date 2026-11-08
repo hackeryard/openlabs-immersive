@@ -204,6 +204,20 @@ export function HeldItemView() {
           </mesh>
         </group>
       )}
+
+      {/* 11. Glass Funnel */}
+      {heldItem.modelType === "funnel" && (
+        <group scale={[1.3, 1.3, 1.3]}>
+          <mesh position={[0, 0.02, 0]}>
+            <coneGeometry args={[0.04, 0.05, 16, 1, true]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} roughness={0.1} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, -0.03, 0]}>
+            <cylinderGeometry args={[0.005, 0.004, 0.05, 14]} />
+            <meshStandardMaterial color="#e0f2fe" transparent opacity={0.7} roughness={0.1} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
