@@ -28,7 +28,7 @@ export const TITRATION_STEPS: StepInstruction[] = [
     title: "2. Assemble Titration Apparatus",
     instruction:
       "Mount the 50 mL Precision Glass Burette into the Burette Clamp on the Central Workbench. Position the 250 mL Conical Flask onto the ceramic contrast base directly below the burette delivery tip.",
-    hint: "Pick up the burette [burette-50] from equipment storage, approach the stand [stand-burette], and press [E] to mount.",
+    hint: "Pick up the burette [burette-50], approach the stand [stand-burette], and press [Q] (or [E]) to mount into the clamp.",
     targetApparatus: "stand-burette",
     validationCheck: "Check if burette is clamped to stand and flask is placed on the workbench.",
   },
@@ -37,7 +37,7 @@ export const TITRATION_STEPS: StepInstruction[] = [
     title: "3. Pipette 25.00 mL NaOH Analyte",
     instruction:
       "Take the 25 mL volumetric pipette [pipette-25] and transfer exactly 25.00 mL of unknown NaOH solution from the reagent bottle [bottle-naoh] into the 250 mL conical flask.",
-    hint: "Target the conical flask while holding the pipette and press [E] to deliver the 25.00 mL aliquot.",
+    hint: "Target the conical flask while holding the pipette and press [Space] (or [E]) to deliver the 25.00 mL aliquot.",
     targetApparatus: "flask-conical-250",
     validationCheck: "Flask volume must be at least 25.0 mL of NaOH.",
   },
@@ -46,7 +46,7 @@ export const TITRATION_STEPS: StepInstruction[] = [
     title: "4. Add Phenolphthalein pH Indicator",
     instruction:
       "Add 2 to 3 drops of phenolphthalein indicator [bottle-phenolphthalein] into the conical flask. The alkaline NaOH solution will turn a vibrant pink color (pH ~13.0).",
-    hint: "Target the conical flask while holding the dropper and press [E] to add 3 drops.",
+    hint: "Target the conical flask while holding the dropper and press [Space] (or [E]) to add 3 drops.",
     targetApparatus: "flask-conical-250",
     validationCheck: "Flask must contain phenolphthalein indicator and display a pink hue.",
   },
@@ -55,7 +55,7 @@ export const TITRATION_STEPS: StepInstruction[] = [
     title: "5. Fill Burette with Standard Titrant",
     instruction:
       "Pour standardized 0.100 M Hydrochloric Acid [bottle-hcl] into the burette up to the 0.00 mL mark. Ensure the stopcock is closed and no air bubbles are trapped in the jet tip.",
-    hint: "Target the mounted burette while carrying the HCl bottle and press [E] to fill to 0.00 mL.",
+    hint: "Target the mounted burette while carrying the HCl bottle and press [Space] (or [E]) to fill to 0.00 mL.",
     targetApparatus: "burette-50",
     validationCheck: "Burette must contain 50.0 mL of standardized 0.100 M HCl.",
   },

@@ -176,6 +176,11 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
             <torusGeometry args={[0.018, 0.006, 12, 24, Math.PI * 1.5]} />
             <meshStandardMaterial color="#dc2626" roughness={0.5} />
           </mesh>
+
+          {/* Invisible target volume for effortless raycasting */}
+          <mesh position={[0, 0.45, 0]} visible={false}>
+            <boxGeometry args={[0.35, 0.95, 0.35]} />
+          </mesh>
         </group>
       )}
 
@@ -184,6 +189,11 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "burette" && (
         <group>
+          {/* Invisible target volume for effortless raycasting */}
+          <mesh position={[0, 0.35, 0]} visible={false}>
+            <cylinderGeometry args={[0.06, 0.06, 0.75, 8]} />
+          </mesh>
+
           {/* Dynamic liquid column inside burette */}
           {mixture && mixture.volume > 0 && (
             <mesh position={[0, 0.08 + Math.min(0.6, (mixture.volume / 50.0) * 0.6) / 2, 0]}>
@@ -243,6 +253,11 @@ export function InteractiveItemMesh({ object }: InteractiveItemMeshProps) {
           ===================================================================== */}
       {modelType === "flask" && (
         <group>
+          {/* Invisible target volume for effortless raycasting */}
+          <mesh position={[0, 0.1, 0]} visible={false}>
+            <cylinderGeometry args={[0.11, 0.11, 0.22, 8]} />
+          </mesh>
+
           {/* Dynamic swirling liquid in conical flask */}
           {mixture && mixture.volume > 0 && (
             <SwirlingFlaskLiquid

@@ -33,7 +33,7 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     ],
   },
 
-  // 2. 50 mL Precision Glass Burette (In Glassware Cabinet)
+  // 2. 50 mL Precision Glass Burette (On Workbench beside Stand, ready to mount)
   {
     id: "burette-50",
     name: "50 mL Precision Glass Burette",
@@ -45,16 +45,16 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±0.05 mL (Class A)",
     material: "Borosilicate 3.3 Glass with PTFE Stopcock",
     cleanliness: "sterile",
-    storageLocation: "storage-equipment",
-    defaultPosition: [3.0, 1.14, -4.3],
-    currentPosition: [3.0, 1.14, -4.3],
+    storageLocation: "station-titration",
+    defaultPosition: [0.30, 0.96, -0.55],
+    currentPosition: [0.30, 0.96, -0.55],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 50,
     stopcockOpen: false,
   },
 
-  // 3. 250 mL Conical (Erlenmeyer) Flask (In Glassware Cabinet)
+  // 3. 250 mL Conical (Erlenmeyer) Flask (On Workbench beside Stand, ready to position)
   {
     id: "flask-conical-250",
     name: "250 mL Conical (Erlenmeyer) Flask",
@@ -66,9 +66,9 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±5%",
     material: "Borosilicate 3.3 Glass",
     cleanliness: "sterile",
-    storageLocation: "storage-equipment",
-    defaultPosition: [2.7, 1.14, -4.3],
-    currentPosition: [2.7, 1.14, -4.3],
+    storageLocation: "station-titration",
+    defaultPosition: [-0.30, 0.96, -0.55],
+    currentPosition: [-0.30, 0.96, -0.55],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 250,
@@ -102,12 +102,12 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate 3.3 Glass",
     cleanliness: "clean",
     storageLocation: "storage-equipment",
-    defaultPosition: [3.3, 1.14, -4.3],
-    currentPosition: [3.3, 1.14, -4.3],
+    defaultPosition: [3.5, 1.14, -4.35],
+    currentPosition: [3.5, 1.14, -4.35],
     isPickable: true,
   },
 
-  // 6. 250 mL Waste Beaker (In Glassware Cabinet)
+  // 6. 250 mL Waste Beaker (On Central Titration Workbench)
   {
     id: "beaker-waste-250",
     name: "250 mL Waste Liquid Beaker",
@@ -119,9 +119,9 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±5%",
     material: "Borosilicate Glass",
     cleanliness: "clean",
-    storageLocation: "storage-equipment",
-    defaultPosition: [3.0, 0.65, -4.3],
-    currentPosition: [3.0, 0.65, -4.3],
+    storageLocation: "station-titration",
+    defaultPosition: [0.65, 0.96, -0.55],
+    currentPosition: [0.65, 0.96, -0.55],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 250,
@@ -140,8 +140,8 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate Glass",
     cleanliness: "clean",
     storageLocation: "storage-equipment",
-    defaultPosition: [2.7, 0.65, -4.3],
-    currentPosition: [2.7, 0.65, -4.3],
+    defaultPosition: [2.8, 1.14, -4.35],
+    currentPosition: [2.8, 1.14, -4.35],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 100,
@@ -160,8 +160,8 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate Glass",
     cleanliness: "clean",
     storageLocation: "storage-equipment",
-    defaultPosition: [3.3, 0.65, -4.3],
-    currentPosition: [3.3, 0.65, -4.3],
+    defaultPosition: [3.4, 1.14, -4.35],
+    currentPosition: [3.4, 1.14, -4.35],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 250,
@@ -180,14 +180,14 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate Glass",
     cleanliness: "clean",
     storageLocation: "storage-equipment",
-    defaultPosition: [2.8, 1.60, -4.3],
-    currentPosition: [2.8, 1.60, -4.3],
+    defaultPosition: [3.1, 1.14, -4.35],
+    currentPosition: [3.1, 1.14, -4.35],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 50,
   },
 
-  // 10. 25 mL Volumetric Pipette with Bulb Filler (In Glassware Cabinet)
+  // 10. 25 mL Volumetric Pipette with Bulb Filler (On Central Titration Workbench)
   {
     id: "pipette-25",
     name: "25 mL Volumetric Transfer Pipette & Bulb",
@@ -199,9 +199,9 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     tolerance: "±0.03 mL (Class A)",
     material: "Borosilicate Glass & Natural Rubber",
     cleanliness: "sterile",
-    storageLocation: "storage-equipment",
-    defaultPosition: [3.2, 1.60, -4.3],
-    currentPosition: [3.2, 1.60, -4.3],
+    storageLocation: "station-titration",
+    defaultPosition: [-0.75, 0.96, -0.55],
+    currentPosition: [-0.75, 0.96, -0.55],
     isPickable: true,
     liquidVolume: 0,
     maxVolume: 25,
@@ -219,8 +219,8 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate Glass & Chemical-Resistant Acrylic",
     cleanliness: "clean",
     storageLocation: "station-prep",
-    defaultPosition: [-4.6, 0.96, -0.6],
-    currentPosition: [-4.6, 0.96, -0.6],
+    defaultPosition: [-4.0, 0.96, -0.6],
+    currentPosition: [-4.0, 0.96, -0.6],
     isPickable: true,
   },
 
@@ -235,8 +235,8 @@ export const DEFAULT_EQUIPMENT: EquipmentItem[] = [
     material: "Borosilicate Glass",
     cleanliness: "sterile",
     storageLocation: "station-prep",
-    defaultPosition: [-3.4, 0.96, -0.6],
-    currentPosition: [-3.4, 0.96, -0.6],
+    defaultPosition: [-3.3, 0.96, -0.55],
+    currentPosition: [-3.3, 0.96, -0.55],
     isPickable: true,
   },
 ];

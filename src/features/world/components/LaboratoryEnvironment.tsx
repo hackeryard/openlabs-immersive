@@ -232,36 +232,107 @@ export function LaboratoryEnvironment() {
           STORAGE AREAS
           ========================================================================= */}
 
-      {/* Chemical Storage Area: Reagent Rack (North-West) */}
-      <RigidBody type="fixed" colliders={false} position={[-3.0, 1.1, -4.5]}>
-        <CuboidCollider args={[1.15, 1.1, 0.4]} />
-        {/* Frame */}
-        <mesh userData={reagentRackData}>
-          <boxGeometry args={[2.2, 2.2, 0.7]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.6} />
-        </mesh>
-        {/* Shelves */}
-        {[-0.5, 0.0, 0.5].map((yOffset, i) => (
-          <mesh key={i} position={[0, yOffset, 0.1]} userData={reagentRackData}>
-            <boxGeometry args={[2.0, 0.04, 0.5]} />
-            <meshStandardMaterial color="#059669" roughness={0.3} />
-          </mesh>
-        ))}
-      </RigidBody>
+      {/* =========================================================================
+          STORAGE AREAS (OPEN ARCHITECTURAL SHELVING - VISIBLE & INTERACTABLE)
+          ========================================================================= */}
 
-      {/* Equipment Storage Area: Glassware Cabinet (North-East) */}
-      <RigidBody type="fixed" colliders={false} position={[3.0, 1.1, -4.5]}>
-        <CuboidCollider args={[1.15, 1.1, 0.4]} />
-        <mesh userData={equipmentCabinetData}>
-          <boxGeometry args={[2.2, 2.2, 0.7]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.6} />
+      {/* Chemical Storage Area: Tiered Reagent Rack (North-West) */}
+      <group position={[-3.0, 1.1, -4.5]}>
+        {/* Back wall panel */}
+        <mesh position={[0, 0, -0.3]}>
+          <boxGeometry args={[2.2, 2.2, 0.05]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.7} />
         </mesh>
-        {/* Glass doors */}
-        <mesh position={[0, 0, 0.36]} userData={equipmentCabinetData}>
-          <boxGeometry args={[2.0, 2.0, 0.02]} />
-          <meshStandardMaterial color="#38bdf8" transparent opacity={0.3} roughness={0.1} />
+        {/* Left side support */}
+        <mesh position={[-1.075, 0, 0]}>
+          <boxGeometry args={[0.05, 2.2, 0.65]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
         </mesh>
-      </RigidBody>
+        {/* Right side support */}
+        <mesh position={[1.075, 0, 0]}>
+          <boxGeometry args={[0.05, 2.2, 0.65]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
+        </mesh>
+        {/* Base and Top */}
+        <mesh position={[0, -1.075, 0]}>
+          <boxGeometry args={[2.2, 0.05, 0.65]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 1.075, 0]}>
+          <boxGeometry args={[2.2, 0.05, 0.65]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        {/* Top Header Sign */}
+        <mesh position={[0, 0.95, 0.25]} userData={reagentRackData}>
+          <boxGeometry args={[1.8, 0.15, 0.04]} />
+          <meshStandardMaterial color="#059669" roughness={0.3} />
+        </mesh>
+        {/* Open shelf tiers */}
+        {[-0.5, 0.0, 0.5].map((yOffset, i) => (
+          <group key={`chem-shelf-${i}`} position={[0, yOffset, 0.05]}>
+            <mesh userData={{ ...reagentRackData, isPlaceSurface: true }}>
+              <boxGeometry args={[2.1, 0.04, 0.58]} />
+              <meshStandardMaterial color="#10b981" roughness={0.25} />
+            </mesh>
+            {/* Front safety retention lip */}
+            <mesh position={[0, 0.02, 0.28]}>
+              <boxGeometry args={[2.1, 0.02, 0.02]} />
+              <meshStandardMaterial color="#047857" roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
+        {/* Dedicated shelf illumination */}
+        <pointLight position={[0, 0.8, 0.5]} intensity={2.2} distance={6} color="#d1fae5" />
+      </group>
+
+      {/* Equipment Storage Area: Open Glassware Cabinet (North-East) */}
+      <group position={[3.0, 1.1, -4.5]}>
+        {/* Back wall panel */}
+        <mesh position={[0, 0, -0.3]}>
+          <boxGeometry args={[2.2, 2.2, 0.05]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.7} />
+        </mesh>
+        {/* Left side support */}
+        <mesh position={[-1.075, 0, 0]}>
+          <boxGeometry args={[0.05, 2.2, 0.65]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
+        </mesh>
+        {/* Right side support */}
+        <mesh position={[1.075, 0, 0]}>
+          <boxGeometry args={[0.05, 2.2, 0.65]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
+        </mesh>
+        {/* Base and Top */}
+        <mesh position={[0, -1.075, 0]}>
+          <boxGeometry args={[2.2, 0.05, 0.65]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 1.075, 0]}>
+          <boxGeometry args={[2.2, 0.05, 0.65]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        {/* Top Header Sign */}
+        <mesh position={[0, 0.95, 0.25]} userData={equipmentCabinetData}>
+          <boxGeometry args={[1.8, 0.15, 0.04]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.3} />
+        </mesh>
+        {/* Open shelf tiers */}
+        {[-0.5, 0.0, 0.5].map((yOffset, i) => (
+          <group key={`glass-shelf-${i}`} position={[0, yOffset, 0.05]}>
+            <mesh userData={{ ...equipmentCabinetData, isPlaceSurface: true }}>
+              <boxGeometry args={[2.1, 0.04, 0.58]} />
+              <meshStandardMaterial color="#38bdf8" roughness={0.2} transparent opacity={0.8} />
+            </mesh>
+            {/* Front safety retention lip */}
+            <mesh position={[0, 0.02, 0.28]}>
+              <boxGeometry args={[2.1, 0.02, 0.02]} />
+              <meshStandardMaterial color="#0369a1" roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
+        {/* Dedicated shelf illumination */}
+        <pointLight position={[0, 0.8, 0.5]} intensity={2.2} distance={6} color="#e0f2fe" />
+      </group>
 
       {/* =========================================================================
           WASHING & SAFETY AREAS

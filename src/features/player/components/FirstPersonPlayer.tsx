@@ -288,31 +288,34 @@ export function FirstPersonPlayer({
       const currentLinvel = rigidBodyRef.current.linvel();
       rigidBodyRef.current.setLinvel({ x: moveX, y: currentLinvel.y, z: moveZ }, true);
 
-      // 5. Intelligent Raycasting with Wall Occlusion Check
+      // 5. Intelligent Raycasting with Object Priority
       raycasterRef.current.setFromCamera(centerScreen.current, camera);
-      raycasterRef.current.far = 3.5;
+      raycasterRef.current.far = 4.0;
 
       const intersects = raycasterRef.current.intersectObjects(scene.children, true);
       let foundTarget: any = null;
       let foundSurface: any = null;
 
       const registry = InteractionRegistry.getInstance();
+      const candidates: Array<{ obj: any; hit: THREE.Intersection }> = [];
 
       for (const hit of intersects) {
         let currentObj: THREE.Object3D | null = hit.object;
 
-        // Check for interactable object or station
         while (currentObj && currentObj !== scene) {
           if (currentObj.userData && currentObj.userData.isInteractable) {
             const rawObj = currentObj.userData.interactableObject || registry.get(currentObj.userData.id);
             if (rawObj) {
-              foundTarget = {
-                ...rawObj,
-                distance: parseFloat(hit.distance.toFixed(2)),
-              };
+              candidates.push({
+                obj: {
+                  ...rawObj,
+                  distance: parseFloat(hit.distance.toFixed(2)),
+                },
+                hit,
+              });
 
-              // If it's a surface and face normal points up, record placement surface
-              if (rawObj.isPlaceSurface && hit.point && hit.face) {
+              // Record valid upward-facing placement surface
+              if (rawObj.isPlaceSurface && hit.point && hit.face && !foundSurface) {
                 const normal = hit.face.normal.clone().applyQuaternion(hit.object.getWorldQuaternion(new THREE.Quaternion()));
                 if (normal.y > 0.6) {
                   foundSurface = {
@@ -328,32 +331,72 @@ export function FirstPersonPlayer({
           }
           currentObj = currentObj.parent;
         }
+      }
 
-        if (foundTarget) break;
+      // Priority: Specific apparatus, reagents, or pickable items take priority over giant furniture
+      if (candidates.length > 0) {
+        const itemCandidate = candidates.find(
+          (c) =>
+            c.obj.type === "glassware" ||
+            c.obj.type === "chemical" ||
+            c.obj.id === "stand-burette" ||
+            c.obj.id === "tile-contrast" ||
+            c.obj.isPickable
+        );
+        foundTarget = itemCandidate ? itemCandidate.obj : candidates[0].obj;
       }
 
       setTargetedObject(foundTarget);
       setTargetedSurface(foundSurface);
 
-      // 6. Interaction Action Execution on 'E' (Pick up item / Dispense single drop)
+      // 6. Contextual Interaction on 'E'
       if (interact && Date.now() - lastInteractTimeRef.current > 350) {
         lastInteractTimeRef.current = Date.now();
 
-        const currentHeld = useInteractionStore.getState().heldItem;
-        const isTargetingStand = foundTarget?.id === "stand-burette" || foundSurface?.surfaceId === "stand-burette";
+        const intStore = useInteractionStore.getState();
+        const currentHeld = intStore.heldItem;
+        const isTargetingStand =
+          foundTarget?.id === "stand-burette" ||
+          foundTarget?.id === "tile-contrast" ||
+          foundSurface?.surfaceId === "stand-burette" ||
+          (foundSurface?.surfaceId === "station-titration" &&
+            foundSurface.position &&
+            Math.hypot(foundSurface.position[0], foundSurface.position[2] - (-0.6)) < 0.65);
         const isTargetingBurette = foundTarget?.id === "burette-50" || isTargetingStand;
+        const isTargetingFlask = foundTarget?.id === "flask-conical-250" || isTargetingStand;
 
         if (foundTarget && foundTarget.id === "station-safety") {
           useInventoryStore.getState().openSafetyModal();
           if (document.pointerLockElement) {
             document.exitPointerLock();
           }
-        } else if (!currentHeld && isTargetingBurette) {
-          useInteractionStore.getState().dispenseDrop();
-        } else if (!currentHeld && foundTarget && foundTarget.isPickable) {
+        }
+        // If holding burette or flask and aiming at stand -> Mount it!
+        else if (currentHeld && (currentHeld.modelType === "burette" || currentHeld.modelType === "flask") && isTargetingStand) {
+          intStore.placeHeldItem();
+        }
+        // If holding a chemical reagent and aiming at appropriate vessel -> Deliver it!
+        else if (
+          currentHeld &&
+          (currentHeld.id === "bottle-phenolphthalein" ||
+            currentHeld.id === "bottle-hcl" ||
+            currentHeld.id === "pipette-25" ||
+            currentHeld.id === "bottle-naoh") &&
+          (isTargetingFlask || isTargetingBurette)
+        ) {
+          intStore.deliverReagent();
+        }
+        // If holding an item and aiming at a surface -> Place it!
+        else if (currentHeld && foundSurface) {
+          intStore.placeHeldItem();
+        }
+        // If empty-handed and aiming at burette or stand with burette -> Dispense 1 drop!
+        else if (!currentHeld && isTargetingBurette && useInventoryStore.getState().mountedApparatus["burette-50"]) {
+          intStore.dispenseDrop();
+        }
+        // If empty-handed and aiming at unmounted pickable item -> Pick it up!
+        else if (!currentHeld && foundTarget && foundTarget.isPickable && !useInventoryStore.getState().mountedApparatus[foundTarget.id]) {
           pickup(foundTarget.id);
-        } else if (currentHeld) {
-          useInteractionStore.getState().setNotification("Hands full! Press [Q] to mount/place or [Space] to deliver reagent.");
         }
       }
     } else {
