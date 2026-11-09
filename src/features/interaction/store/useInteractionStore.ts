@@ -102,13 +102,23 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
 
       const target = state.targetedObject;
       const surface = state.targetedSurface;
+      const isMountable =
+        state.heldItem.modelType === "burette" ||
+        state.heldItem.modelType === "flask" ||
+        state.heldItem.id === "burette-50" ||
+        state.heldItem.id === "flask-conical-250";
+
       const isTargetingStand =
         target?.id === "stand-burette" ||
+        target?.id === "tile-contrast" ||
         target?.metadata?.modelType === "burette-stand" ||
-        surface?.surfaceId === "stand-burette";
+        surface?.surfaceId === "stand-burette" ||
+        (surface?.surfaceId === "station-titration" &&
+          surface.position &&
+          Math.hypot(surface.position[0], surface.position[2] - (-0.6)) < 0.65);
 
-      // 1. Special mounting check if targeting apparatus stand directly
-      if (isTargetingStand) {
+      // 1. Special mounting check if targeting apparatus stand directly with mountable equipment
+      if (isTargetingStand && isMountable) {
         const slot =
           state.heldItem.modelType === "burette" || state.heldItem.id === "burette-50"
             ? "clamp"
@@ -250,7 +260,12 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
       }
 
       const isTargetingStand =
-        target?.id === "stand-burette" || surface?.surfaceId === "stand-burette";
+        target?.id === "stand-burette" ||
+        target?.id === "tile-contrast" ||
+        surface?.surfaceId === "stand-burette" ||
+        (surface?.surfaceId === "station-titration" &&
+          surface.position &&
+          Math.hypot(surface.position[0], surface.position[2] - (-0.6)) < 0.65);
       const isTargetingFlask = target?.id === "flask-conical-250" || isTargetingStand;
       const isTargetingBurette = target?.id === "burette-50" || isTargetingStand;
 
