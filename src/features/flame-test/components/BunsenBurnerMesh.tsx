@@ -42,7 +42,7 @@ export function BunsenBurnerMesh({ position = [0, 0.95, -0.6] }: BunsenBurnerMes
 
     if (flameLightRef.current) {
       flameLightRef.current.intensity =
-        (isLoopInFlame ? 2.5 : 1.2) + Math.sin(time * 20) * 0.2;
+        (isLoopInFlame ? 3.8 : 2.2) + Math.sin(time * 20) * 0.3;
     }
   });
 
@@ -115,8 +115,8 @@ export function BunsenBurnerMesh({ position = [0, 0.95, -0.6] }: BunsenBurnerMes
             ref={flameLightRef}
             position={[0, 0.08, 0]}
             color={flameColor}
-            intensity={isLoopInFlame ? 2.5 : 1.2}
-            distance={5.0}
+            intensity={isLoopInFlame ? 3.8 : 2.2}
+            distance={6.0}
             decay={2}
           />
 
@@ -126,9 +126,9 @@ export function BunsenBurnerMesh({ position = [0, 0.95, -0.6] }: BunsenBurnerMes
             <meshStandardMaterial
               color={flameColor}
               emissive={flameColor}
-              emissiveIntensity={isLoopInFlame ? 2.8 : isOxidizing ? 1.4 : 1.8}
+              emissiveIntensity={isLoopInFlame ? 3.6 : isOxidizing ? 2.0 : 2.4}
               transparent
-              opacity={isLoopInFlame ? 0.92 : isOxidizing ? 0.65 : 0.85}
+              opacity={isLoopInFlame ? 0.94 : isOxidizing ? 0.75 : 0.9}
               roughness={0.1}
             />
           </mesh>

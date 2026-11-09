@@ -12,29 +12,65 @@ export function FlameTestEnvironment() {
   const wireLoop = useFlameTestStore((s) => s.wireLoop);
   const isLoopInFlame = useFlameTestStore((s) => s.isLoopInFlame);
 
-  // Bench texture
-  const floorMaterial = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#1e293b",
-        roughness: 0.6,
-        metalness: 0.2,
-      }),
-    []
-  );
+  // Department banner canvas texture
+  const headerBannerTexture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 1024, 256);
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(0, 0, 1024, 16);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(6, 6, 1012, 244);
+
+    ctx.fillStyle = "#d97706";
+    ctx.font = "bold 52px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("FLAME TEST & EMISSION SPECTROSCOPY", 512, 90);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 28px sans-serif";
+    ctx.fillText("Lab 102 • Atomic Excitation • Characteristic Spectral Lines", 512, 145);
+
+    ctx.fillStyle = "#10b981";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("● NIST-CALIBRATED PHOTOMETRIC STANDARDS ACTIVE", 512, 200);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
 
   return (
     <group>
-      {/* Ambient and Room Lighting (Atmospheric dimming for vibrant flame test viewing) */}
-      <ambientLight intensity={0.35} />
-      <directionalLight
-        position={[4, 7, 5]}
-        intensity={0.65}
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-      />
-      <pointLight position={[0, 3.2, 0]} intensity={0.4} color="#f8fafc" />
+      {/* =========================================================================
+          LIGHTING RIG (BRIGHT, MODERN HIGH-TECH CHEMICAL LABORATORY)
+          ========================================================================= */}
+      <ambientLight color="#ffffff" intensity={1.35} />
+      <directionalLight position={[0, 4.8, 0]} intensity={1.8} color="#ffffff" castShadow />
+      <directionalLight position={[4, 3.8, 3]} intensity={1.0} color="#f0f9ff" />
+      <pointLight position={[0, 3.2, -0.6]} intensity={2.2} distance={10} color="#ffffff" />
+      <pointLight position={[-3.5, 3.2, -0.6]} intensity={1.8} distance={8} color="#ffffff" />
+      <pointLight position={[3.5, 3.2, 0]} intensity={1.8} distance={8} color="#ffffff" />
+
+      {/* Overhead Fluorescent Luminaire Fixtures */}
+      {[-3, 0, 3].map((xOffset) => (
+        <group key={`lum-${xOffset}`} position={[xOffset, 4.95, -0.6]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[2.0, 0.7]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          <pointLight position={[0, -0.2, 0]} intensity={1.4} distance={8} color="#ffffff" />
+        </group>
+      ))}
 
       {/* ========================================================================= */}
       {/* 1. ROOM ARCHITECTURE & COLLIDERS                                         */}
@@ -54,42 +90,57 @@ export function FlameTestEnvironment() {
         <CuboidCollider args={[0.2, 3, 8]} position={[-6, 3, 0]} />
       </RigidBody>
 
-      {/* Floor Mesh */}
+      {/* Floor Mesh (Crisp, clean off-white reflective epoxy) */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0, 0]}
         receiveShadow
-        material={floorMaterial}
       >
         <planeGeometry args={[16, 16]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.18} metalness={0.08} />
       </mesh>
 
-      {/* Walls */}
+      {/* Amber Floor Guide Strip Leading from Entrance to Central Workbench */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 2.5]}>
+        <planeGeometry args={[0.3, 6.8]} />
+        <meshBasicMaterial color="#f59e0b" />
+      </mesh>
+
+      {/* Walls (Bright modern architectural off-white panels) */}
       {/* North Wall */}
       <mesh position={[0, 2.5, -6]} receiveShadow>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+      </mesh>
+      {/* Overhead Lab Banner Sign */}
+      <mesh position={[0, 3.6, -5.92]}>
+        <planeGeometry args={[6.4, 1.6]} />
+        {headerBannerTexture ? (
+          <meshBasicMaterial map={headerBannerTexture} />
+        ) : (
+          <meshStandardMaterial color="#ffffff" />
+        )}
       </mesh>
       {/* South Wall */}
       <mesh position={[0, 2.5, 6]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
       </mesh>
       {/* East Wall */}
       <mesh position={[6, 2.5, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.7} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
       </mesh>
       {/* West Wall */}
       <mesh position={[-6, 2.5, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.7} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
       </mesh>
 
-      {/* Ceiling */}
+      {/* Ceiling (Pristine white) */}
       <mesh position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[16, 16]} />
-        <meshStandardMaterial color="#090d16" roughness={0.9} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
 
       {/* ========================================================================= */}

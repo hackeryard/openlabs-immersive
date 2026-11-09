@@ -57,7 +57,7 @@ export function SpectroscopeModal() {
             type="button"
             onClick={closeSpectroscope}
             className="rounded-xl p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            aria-label="Close Spectroscope [S] or [Esc]"
+            aria-label="Close Spectroscope [P] or [Esc]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -249,7 +249,7 @@ export function SpectroscopeModal() {
         <div className="flex items-center justify-between border-t border-slate-800 pt-4">
           <span className="text-xs text-slate-400 flex items-center gap-1.5">
             <Info className="h-4 w-4 text-sky-400" />
-            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-[10px]">S</kbd> or click Close to return to laboratory view.
+            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-[10px]">P</kbd> or click Close to return to laboratory view.
           </span>
           <button
             type="button"

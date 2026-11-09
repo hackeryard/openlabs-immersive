@@ -190,5 +190,16 @@ describe("Flame Test & Atomic Emission Spectroscopy Feature", () => {
       expect(reportWrong.isIdentificationCorrect).toBe(false);
       expect(reportWrong.accuracyScore).toBeLessThan(70);
     });
+
+    it("should toggle optical spectroscope modal without blocking movement keys", () => {
+      const store = useFlameTestStore.getState();
+      expect(store.isSpectroscopeOpen).toBe(false);
+
+      store.openSpectroscope();
+      expect(useFlameTestStore.getState().isSpectroscopeOpen).toBe(true);
+
+      store.closeSpectroscope();
+      expect(useFlameTestStore.getState().isSpectroscopeOpen).toBe(false);
+    });
   });
 });

@@ -98,7 +98,7 @@ export function FlameTestHUD({ onLockPointer, isPointerLocked }: FlameTestHUDPro
             className="flex items-center gap-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-semibold text-sky-300 transition shadow backdrop-blur-md"
           >
             <Eye className="h-4 w-4" />
-            <span>Spectroscope [S]</span>
+            <span>Spectroscope [P]</span>
           </button>
 
           {/* Cobalt Glass Shortcut */}
