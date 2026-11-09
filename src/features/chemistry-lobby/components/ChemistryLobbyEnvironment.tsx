@@ -204,7 +204,7 @@ export function ChemistryLobbyEnvironment() {
 
     ctx.fillStyle = "#10b981";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText("● LAB 101 ACTIVE & READY FOR SESSIONS", 512, 205);
+    ctx.fillText("● LAB 101 (TITRATION) & LAB 102 (FLAME TEST) ACTIVE", 512, 205);
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
@@ -263,6 +263,15 @@ export function ChemistryLobbyEnvironment() {
         <planeGeometry args={[0.25, 20]} />
         <meshBasicMaterial color="#0284c7" />
       </mesh>
+
+      {/* Amber Floor Strip Branch to Lab 102 (Flame Test) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.7, 0.009, -2]}>
+        <planeGeometry args={[3.2, 0.22]} />
+        <meshBasicMaterial color="#f59e0b" />
+      </mesh>
+
+      {/* Accent PointLight directly highlighting Lab 102 doorway */}
+      <pointLight position={[2.8, 3.8, -2]} color="#f59e0b" intensity={2.5} distance={7} />
 
       {/* White Architectural Ceiling */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 4.4, 0]}>
