@@ -5,6 +5,9 @@ const nextConfig = {
   reactStrictMode: true,
   output: isStandalone ? "standalone" : undefined,
   outputFileTracing: isStandalone,
+  experimental: {
+    webpackBuildWorker: false,
+  },
   transpilePackages: [
     "three",
     "@react-three/fiber",

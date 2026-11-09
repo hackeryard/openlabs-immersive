@@ -46,18 +46,19 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
   });
 
   describe("Chemistry Department Corridor & Experiment Doors", () => {
-    it("should contain Door 101 Acid-Base Titration inside Chemistry Lobby leading to /chemistry/titration", () => {
+    it("should provide active Lab 101 (Titration) and Lab 102 (Flame Test)", () => {
       const door101 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-101");
+      const door102 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-102");
       expect(door101).toBeDefined();
       expect(door101?.isAvailable).toBe(true);
       expect(door101?.destinationUrl).toBe("/chemistry/titration");
+      expect(door102).toBeDefined();
+      expect(door102?.isAvailable).toBe(true);
+      expect(door102?.destinationUrl).toBe("/chemistry/flame-test");
     });
 
     it("should mark upcoming chemistry experiments as coming soon only", () => {
-      const door102 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-102");
       const door103 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-103");
-      expect(door102?.isAvailable).toBe(false);
-      expect(door102?.status).toBe("coming_soon");
       expect(door103?.isAvailable).toBe(false);
       expect(door103?.status).toBe("coming_soon");
     });
