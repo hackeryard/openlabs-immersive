@@ -15,6 +15,7 @@ export function FlameTestPlayer() {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
   const { camera, scene } = useThree();
   const router = useRouter();
+  const isExitingRef = useRef(false);
 
   // Stores
   const burner = useFlameTestStore((s) => s.burner);
@@ -59,7 +60,18 @@ export function FlameTestPlayer() {
         useFlameTestStore.getState().advanceStep();
       }
     } else if (id === "door-exit") {
-      router.push("/chemistry");
+      if (!isExitingRef.current) {
+        isExitingRef.current = true;
+        setNotification("Exiting to Chemistry Hallway...");
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch {}
+        }
+        setTimeout(() => {
+          router.push("/chemistry");
+        }, 200);
+      }
     } else if (id === "apparatus-burner") {
       const currentBurner = useFlameTestStore.getState().burner;
       if (!currentBurner.isLit) {
@@ -191,6 +203,19 @@ export function FlameTestPlayer() {
     // 2. Player translation
     const pos = rigidBodyRef.current.translation();
     camera.position.set(pos.x, pos.y + 0.8, pos.z);
+
+    // Doorway Threshold Auto-Exit: When player walks directly into south exit doorway
+    if (pos.z >= 5.3 && Math.abs(pos.x) <= 1.3 && !isExitingRef.current) {
+      isExitingRef.current = true;
+      setNotification("Exiting to Chemistry Hallway...");
+      if (document.pointerLockElement) {
+        try {
+          document.exitPointerLock();
+        } catch {}
+      }
+      router.push("/chemistry");
+      return;
+    }
 
     const forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(
       new THREE.Vector3(0, 1, 0),

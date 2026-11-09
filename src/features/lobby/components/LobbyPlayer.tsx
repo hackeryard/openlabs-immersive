@@ -13,8 +13,8 @@ interface LobbyPlayerProps {
   walkSpeed?: number;
   sprintSpeed?: number;
   mouseSensitivity?: number;
-  // If in Chemistry Lobby, threshold entry target is titration door
-  doorThresholdTarget?: { x: number; z: number; destination: string; message: string };
+  doorThresholdTarget?: { x: number; z: number; destination: string; message: string; radius?: number };
+  doorThresholdTargets?: Array<{ x: number; z: number; destination: string; message: string; radius?: number }>;
 }
 
 export function LobbyPlayer({
@@ -28,6 +28,7 @@ export function LobbyPlayer({
     destination: "/chemistry",
     message: "Entering Chemistry Department...",
   },
+  doorThresholdTargets,
 }: LobbyPlayerProps) {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
   const { camera, scene, gl } = useThree();
@@ -266,10 +267,21 @@ export function LobbyPlayer({
       }
 
       // 7. Threshold Proximity Auto-Entry
-      if (doorThresholdTarget && forward && !isTransitioning) {
-        const dist = Math.hypot(pos.x - doorThresholdTarget.x, pos.z - doorThresholdTarget.z);
-        if (dist < 1.8) {
-          startTransition(doorThresholdTarget.message, doorThresholdTarget.destination);
+      const allThresholdTargets: Array<{ x: number; z: number; destination: string; message: string; radius?: number }> =
+        doorThresholdTargets && doorThresholdTargets.length > 0
+          ? doorThresholdTargets
+          : doorThresholdTarget
+          ? [doorThresholdTarget]
+          : [];
+
+      if (allThresholdTargets.length > 0 && !isTransitioning) {
+        for (const target of allThresholdTargets) {
+          const targetRadius = target.radius ?? 1.8;
+          const dist = Math.hypot(pos.x - target.x, pos.z - target.z);
+          if (dist < targetRadius) {
+            startTransition(target.message, target.destination);
+            break;
+          }
         }
       }
     }

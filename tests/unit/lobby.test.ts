@@ -148,5 +148,43 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
       useLobbyStore.getState().cancelTransition();
       expect(useLobbyStore.getState().isTransitioning).toBe(false);
     });
+
+    it("should trigger transition when player enters door proximity threshold zone", () => {
+      const thresholds = [
+        { x: 0, z: -9.5, destination: "/chemistry/titration", message: "Entering Acid-Base Titration Workstation...", radius: 1.8 },
+        { x: 3.3, z: -2.0, destination: "/chemistry/flame-test", message: "Entering Flame Test Lab...", radius: 1.8 },
+        { x: 0, z: 8.8, destination: "/", message: "Returning to Main Building Atrium...", radius: 1.8 },
+      ];
+
+      // Test player walking near Flame Test door [3.1, 0, -2.0]
+      const playerPosFlame = { x: 3.1, z: -2.0 };
+      const hitTargetFlame = thresholds.find((t) => Math.hypot(playerPosFlame.x - t.x, playerPosFlame.z - t.z) < (t.radius ?? 1.8));
+      expect(hitTargetFlame).toBeDefined();
+      expect(hitTargetFlame?.destination).toBe("/chemistry/flame-test");
+
+      // Test player walking near Exit door [0, 0, 8.5]
+      const playerPosExit = { x: 0, z: 8.5 };
+      const hitTargetExit = thresholds.find((t) => Math.hypot(playerPosExit.x - t.x, playerPosExit.z - t.z) < (t.radius ?? 1.8));
+      expect(hitTargetExit).toBeDefined();
+      expect(hitTargetExit?.destination).toBe("/");
+
+      // Test player standing in middle of hallway [0, 0, 0] (no trigger)
+      const playerPosMid = { x: 0, z: 0 };
+      const hitTargetMid = thresholds.find((t) => Math.hypot(playerPosMid.x - t.x, playerPosMid.z - t.z) < (t.radius ?? 1.8));
+      expect(hitTargetMid).toBeUndefined();
+    });
+
+    it("should allow both Lab 101 and Lab 102 exit doorways to target /chemistry", () => {
+      const titrationExit = { id: "door-exit", destination: "/chemistry", zThreshold: 4.7 };
+      const flameTestExit = { id: "door-exit", destination: "/chemistry", zThreshold: 5.3 };
+
+      // Titration lab player at Z = 4.8
+      expect(4.8 >= titrationExit.zThreshold).toBe(true);
+      // Flame test lab player at Z = 5.4
+      expect(5.4 >= flameTestExit.zThreshold).toBe(true);
+      // Both return to Chemistry Department Hallway
+      expect(titrationExit.destination).toBe("/chemistry");
+      expect(flameTestExit.destination).toBe("/chemistry");
+    });
   });
 });

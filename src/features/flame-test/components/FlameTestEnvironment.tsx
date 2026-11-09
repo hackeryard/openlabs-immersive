@@ -44,8 +44,10 @@ export function FlameTestEnvironment() {
         <CuboidCollider args={[8, 0.1, 8]} position={[0, -0.1, 0]} />
         {/* North Wall */}
         <CuboidCollider args={[8, 3, 0.2]} position={[0, 3, -6]} />
-        {/* South Wall */}
-        <CuboidCollider args={[8, 3, 0.2]} position={[0, 3, 6]} />
+        {/* South Wall (Open doorway at center X in [-1.2, 1.2]) */}
+        <CuboidCollider args={[2.8, 3, 0.2]} position={[-4.0, 3, 6]} />
+        <CuboidCollider args={[2.8, 3, 0.2]} position={[4.0, 3, 6]} />
+        <CuboidCollider args={[1.2, 0.9, 0.2]} position={[0, 4.1, 6]} />
         {/* East Wall */}
         <CuboidCollider args={[0.2, 3, 8]} position={[6, 3, 0]} />
         {/* West Wall */}
@@ -357,12 +359,14 @@ export function FlameTestEnvironment() {
       {/* ========================================================================= */}
       {/* 5. EXIT DOORWAY LEADING BACK TO CHEMISTRY LOBBY                          */}
       {/* ========================================================================= */}
-      <group position={[0, 0, 5.9]} userData={{ id: "door-exit", name: "Exit to Chemistry Lobby", isInteractable: true }}>
-        <RigidBody type="fixed" colliders={false}>
-          <CuboidCollider args={[1.2, 1.6, 0.2]} position={[0, 1.6, 0]} />
-        </RigidBody>
+      <group position={[0, 0, 5.9]} userData={{ id: "door-exit", name: "Exit to Chemistry Hallway", isInteractable: true, actionPrompt: "Exit to Chemistry Hallway [E]" }}>
+        {/* Generous Raycast Hit Volume spanning full doorway */}
+        <mesh position={[0, 1.6, 0]} visible={false}>
+          <boxGeometry args={[2.4, 3.1, 0.4]} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
 
-        {/* Door Frame */}
+        {/* Door Frame Posts (Dark Slate / Aluminum) */}
         <mesh position={[-1.2, 1.6, 0]}>
           <boxGeometry args={[0.15, 3.2, 0.25]} />
           <meshStandardMaterial color="#334155" roughness={0.4} metalness={0.5} />
@@ -376,10 +380,62 @@ export function FlameTestEnvironment() {
           <meshStandardMaterial color="#334155" roughness={0.4} metalness={0.5} />
         </mesh>
 
+        {/* Double Glass Door Panels */}
+        <mesh position={[-0.58, 1.5, 0]}>
+          <boxGeometry args={[1.05, 2.9, 0.06]} />
+          <meshPhysicalMaterial
+            color="#e0f2fe"
+            transmission={0.85}
+            transparent
+            opacity={0.5}
+            roughness={0.15}
+            ior={1.45}
+          />
+        </mesh>
+        <mesh position={[0.58, 1.5, 0]}>
+          <boxGeometry args={[1.05, 2.9, 0.06]} />
+          <meshPhysicalMaterial
+            color="#e0f2fe"
+            transmission={0.85}
+            transparent
+            opacity={0.5}
+            roughness={0.15}
+            ior={1.45}
+          />
+        </mesh>
+
+        {/* Chrome Door Handles */}
+        <mesh position={[-0.08, 1.4, 0.06]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.6, 12]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.1} />
+        </mesh>
+        <mesh position={[0.08, 1.4, 0.06]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.6, 12]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.1} />
+        </mesh>
+
         {/* Exit Sign Header */}
         <mesh position={[0, 3.4, -0.05]}>
           <boxGeometry args={[1.6, 0.35, 0.06]} />
           <meshStandardMaterial color="#0f172a" roughness={0.5} />
+        </mesh>
+        {/* Green Illuminated EXIT Sign Surface */}
+        <mesh position={[0, 3.4, 0.01]}>
+          <planeGeometry args={[1.4, 0.25]} />
+          <meshBasicMaterial color="#10b981" />
+        </mesh>
+
+        {/* Green Safety Status Beacon */}
+        <mesh position={[0, 3.7, 0.06]}>
+          <sphereGeometry args={[0.08, 16, 16]} />
+          <meshBasicMaterial color="#10b981" />
+        </mesh>
+        <pointLight position={[0, 3.7, 0.2]} color="#10b981" intensity={1.8} distance={6} />
+
+        {/* Floor Guide Line */}
+        <mesh position={[0, 0.01, 0]}>
+          <boxGeometry args={[2.3, 0.02, 0.4]} />
+          <meshBasicMaterial color="#f59e0b" />
         </mesh>
       </group>
     </group>

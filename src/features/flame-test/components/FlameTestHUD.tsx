@@ -177,6 +177,10 @@ export function FlameTestHUD({ onLockPointer, isPointerLocked }: FlameTestHUDPro
                 <span className="rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-amber-300 font-bold">
                   [Space / E] Coat Loop with Salt Crystals
                 </span>
+              ) : targetedObject.id === "door-exit" ? (
+                <span className="rounded bg-sky-600/90 border border-sky-400 px-2 py-0.5 text-white font-bold">
+                  [E] Exit to Chemistry Hallway
+                </span>
               ) : (
                 <span className="rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-slate-300 font-bold">
                   [E] Interact

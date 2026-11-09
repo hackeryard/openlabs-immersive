@@ -197,6 +197,98 @@ export function LaboratoryEnvironment() {
       </RigidBody>
 
       {/* =========================================================================
+          EXIT DOORWAY TO CHEMISTRY HALLWAY (Z = 5.0m)
+          Walk-through portal & interactive doorway leading back to /chemistry
+          ========================================================================= */}
+      <group
+        position={[0, 0, 5.0]}
+        userData={{
+          id: "door-exit",
+          name: "Exit to Chemistry Hallway",
+          isInteractable: true,
+          actionPrompt: "Exit to Chemistry Hallway [E]",
+        }}
+      >
+        {/* Generous Raycast Hit Volume spanning full doorway opening */}
+        <mesh position={[0, 1.2, 0]} visible={false}>
+          <boxGeometry args={[2.4, 2.4, 0.4]} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
+
+        {/* Door Frame Posts (Dark Slate / Structural Aluminum) */}
+        <mesh position={[-1.2, 1.15, 0]}>
+          <boxGeometry args={[0.15, 2.3, 0.2]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
+        </mesh>
+        <mesh position={[1.2, 1.15, 0]}>
+          <boxGeometry args={[0.15, 2.3, 0.2]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
+        </mesh>
+        <mesh position={[0, 2.3, 0]}>
+          <boxGeometry args={[2.55, 0.12, 0.2]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
+        </mesh>
+
+        {/* Illuminated Transom Header Sign */}
+        <mesh position={[0, 2.65, 0.05]}>
+          <boxGeometry args={[2.2, 0.45, 0.08]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.4} />
+        </mesh>
+        {/* Green Illuminated EXIT Sign Surface */}
+        <mesh position={[0, 2.65, 0.1]}>
+          <planeGeometry args={[1.8, 0.3]} />
+          <meshBasicMaterial color="#10b981" />
+        </mesh>
+
+        {/* Green Safety Status Beacon */}
+        <mesh position={[0, 2.95, 0.12]}>
+          <sphereGeometry args={[0.07, 16, 16]} />
+          <meshBasicMaterial color="#10b981" />
+        </mesh>
+        <pointLight position={[0, 2.95, 0.25]} color="#10b981" intensity={1.8} distance={6} />
+
+        {/* Double Glass Door Panels (Frosted Architectural Glass) */}
+        <mesh position={[-0.58, 1.1, 0]}>
+          <boxGeometry args={[1.05, 2.15, 0.06]} />
+          <meshPhysicalMaterial
+            color="#e0f2fe"
+            transmission={0.85}
+            transparent
+            opacity={0.5}
+            roughness={0.15}
+            ior={1.45}
+          />
+        </mesh>
+        <mesh position={[0.58, 1.1, 0]}>
+          <boxGeometry args={[1.05, 2.15, 0.06]} />
+          <meshPhysicalMaterial
+            color="#e0f2fe"
+            transmission={0.85}
+            transparent
+            opacity={0.5}
+            roughness={0.15}
+            ior={1.45}
+          />
+        </mesh>
+
+        {/* Chrome Door Handles */}
+        <mesh position={[-0.08, 1.1, 0.06]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.6, 12]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.1} />
+        </mesh>
+        <mesh position={[0.08, 1.1, 0.06]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.6, 12]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.1} />
+        </mesh>
+
+        {/* Floor Guide Threshold Line */}
+        <mesh position={[0, 0.01, 0]}>
+          <boxGeometry args={[2.3, 0.02, 0.35]} />
+          <meshBasicMaterial color="#0284c7" />
+        </mesh>
+      </group>
+
+      {/* =========================================================================
           WORKBENCHES & LAB STATIONS
           ========================================================================= */}
 
