@@ -90,6 +90,14 @@ export function PhysicsLobbyHUD({ onLockPointer, isPointerLocked }: PhysicsLobby
           </button>
 
           <Link
+            href="/physics/optics"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-red-600/20 transition hover:bg-red-500"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Enter Laser Optics Lab</span>
+          </Link>
+
+          <Link
             href="/physics/projectile-motion"
             className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
           >

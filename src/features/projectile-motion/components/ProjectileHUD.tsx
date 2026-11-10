@@ -363,3 +363,4 @@ export function ProjectileHUD({ onLockPointer, isPointerLocked }: ProjectileHUDP
     </div>
   );
 }
+

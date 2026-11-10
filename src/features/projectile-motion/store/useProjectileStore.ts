@@ -346,3 +346,4 @@ export const useProjectileStore = create<ProjectileState>((set, get) => ({
     });
   },
 }));
+
