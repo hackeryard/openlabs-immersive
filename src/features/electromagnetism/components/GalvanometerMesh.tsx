@@ -123,3 +123,4 @@ export function GalvanometerMesh() {
     </group>
   );
 }
+

@@ -6,6 +6,7 @@ import {
   MAIN_LOBBY_GATES,
   CHEMISTRY_EXPERIMENT_DOORS,
   PHYSICS_EXPERIMENT_DOORS,
+  BIOLOGY_EXPERIMENT_DOORS,
 } from "@/features/lobby/data/buildingDirectory";
 import { useLobbyStore } from "@/features/lobby/store/useLobbyStore";
 
@@ -44,10 +45,25 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
       expect(physGate?.destinationUrl).toBe("/physics");
     });
 
-    it("should mark Biology as coming soon", () => {
+    it("should route Biology gate to Biology Department Corridor (/biology)", () => {
       const bioGate = MAIN_LOBBY_GATES.find((g) => g.id === "gate-biology");
-      expect(bioGate?.isAvailable).toBe(false);
-      expect(bioGate?.status).toBe("coming_soon");
+      expect(bioGate).toBeDefined();
+      expect(bioGate?.isAvailable).toBe(true);
+      expect(bioGate?.status).toBe("active");
+      expect(bioGate?.destinationUrl).toBe("/biology");
+    });
+  });
+
+  describe("Biology Department Corridor & Experiment Doors", () => {
+    it("should provide active Lab 301 (Microscopy) and coming-soon advanced biology labs", () => {
+      const lab301 = BIOLOGY_EXPERIMENT_DOORS.find((d) => d.id === "door-bio-301");
+      expect(lab301).toBeDefined();
+      expect(lab301?.isAvailable).toBe(true);
+      expect(lab301?.destinationUrl).toBe("/biology/microscopy");
+
+      const exitDoor = BIOLOGY_EXPERIMENT_DOORS.find((d) => d.id === "door-bio-exit");
+      expect(exitDoor).toBeDefined();
+      expect(exitDoor?.destinationUrl).toBe("/");
     });
   });
 

@@ -390,3 +390,4 @@ export function ElectromagnetismHUD({ onLockPointer, isPointerLocked }: Electrom
     </div>
   );
 }
+

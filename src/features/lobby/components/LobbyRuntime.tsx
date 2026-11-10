@@ -88,6 +88,13 @@ export function LobbyRuntime() {
                     message: "Entering Physics Department...",
                     radius: 2.2,
                   },
+                  {
+                    x: -9.8,
+                    z: 0,
+                    destination: "/biology",
+                    message: "Entering Biology & Life Sciences Department...",
+                    radius: 2.2,
+                  },
                 ]}
               />
             </Physics>
