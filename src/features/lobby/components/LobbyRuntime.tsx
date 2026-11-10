@@ -71,7 +71,25 @@ export function LobbyRuntime() {
               <LobbyEnvironment />
 
               {/* First-person player with WASD walking & door navigation */}
-              <LobbyPlayer initialPosition={[0, 1.0, 3.2]} />
+              <LobbyPlayer
+                initialPosition={[0, 1.0, 3.2]}
+                doorThresholdTargets={[
+                  {
+                    x: 0,
+                    z: -9.8,
+                    destination: "/chemistry",
+                    message: "Entering Chemistry Department...",
+                    radius: 2.2,
+                  },
+                  {
+                    x: 9.8,
+                    z: 0,
+                    destination: "/physics",
+                    message: "Entering Physics Department...",
+                    radius: 2.2,
+                  },
+                ]}
+              />
             </Physics>
           </Suspense>
         </Canvas>

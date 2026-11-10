@@ -5,6 +5,7 @@ import {
   FAST_TRAVEL_POINTS,
   MAIN_LOBBY_GATES,
   CHEMISTRY_EXPERIMENT_DOORS,
+  PHYSICS_EXPERIMENT_DOORS,
 } from "@/features/lobby/data/buildingDirectory";
 import { useLobbyStore } from "@/features/lobby/store/useLobbyStore";
 
@@ -35,11 +36,16 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
       expect(chemGate?.destinationUrl).toBe("/chemistry");
     });
 
-    it("should mark Physics and Biology as coming soon only", () => {
+    it("should route Physics gate to Physics Department Corridor (/physics)", () => {
       const physGate = MAIN_LOBBY_GATES.find((g) => g.id === "gate-physics");
+      expect(physGate).toBeDefined();
+      expect(physGate?.isAvailable).toBe(true);
+      expect(physGate?.status).toBe("active");
+      expect(physGate?.destinationUrl).toBe("/physics");
+    });
+
+    it("should mark Biology as coming soon", () => {
       const bioGate = MAIN_LOBBY_GATES.find((g) => g.id === "gate-biology");
-      expect(physGate?.isAvailable).toBe(false);
-      expect(physGate?.status).toBe("coming_soon");
       expect(bioGate?.isAvailable).toBe(false);
       expect(bioGate?.status).toBe("coming_soon");
     });
@@ -67,6 +73,20 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
     it("should contain an Exit door back to the Main Building Atrium (/)", () => {
       const exitDoor = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-exit");
       expect(exitDoor).toBeDefined();
+      expect(exitDoor?.destinationUrl).toBe("/");
+    });
+  });
+
+  describe("Physics Department Corridor & Experiment Doors", () => {
+    it("should provide active Lab 201 (Projectile Motion & Ballistics Lab) and Exit door", () => {
+      const door201 = PHYSICS_EXPERIMENT_DOORS.find((d) => d.id === "door-phys-201");
+      expect(door201).toBeDefined();
+      expect(door201?.isAvailable).toBe(true);
+      expect(door201?.destinationUrl).toBe("/physics/projectile-motion");
+
+      const exitDoor = PHYSICS_EXPERIMENT_DOORS.find((d) => d.id === "door-phys-exit");
+      expect(exitDoor).toBeDefined();
+      expect(exitDoor?.isAvailable).toBe(true);
       expect(exitDoor?.destinationUrl).toBe("/");
     });
   });
