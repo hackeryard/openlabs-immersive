@@ -10,6 +10,7 @@ import {
   X,
   Clock,
   Keyboard,
+  Flame,
 } from "lucide-react";
 import { useLobbyStore } from "@/features/lobby/store/useLobbyStore";
 
@@ -86,6 +87,14 @@ export function ChemistryLobbyHUD({ onLockPointer, isPointerLocked }: ChemistryL
             <Keyboard className="h-3.5 w-3.5 text-slate-400" />
             <span>Controls</span>
           </button>
+
+          <Link
+            href="/chemistry/flame-test"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
+          >
+            <Flame className="h-3.5 w-3.5" />
+            <span>Enter Flame Test Lab</span>
+          </Link>
 
           <Link
             href="/chemistry/titration"

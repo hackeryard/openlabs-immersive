@@ -204,7 +204,7 @@ export function ChemistryLobbyEnvironment() {
 
     ctx.fillStyle = "#10b981";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText("● LAB 101 ACTIVE & READY FOR SESSIONS", 512, 205);
+    ctx.fillText("● LAB 101 (TITRATION) & LAB 102 (FLAME TEST) ACTIVE", 512, 205);
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
@@ -241,8 +241,10 @@ export function ChemistryLobbyEnvironment() {
         <CuboidCollider args={[5.0, 0.2, 14.0]} position={[0, 4.6, 0]} />
         {/* Left Wall */}
         <CuboidCollider args={[0.3, 2.5, 14.0]} position={[-3.6, 2.3, 0]} />
-        {/* Right Wall */}
-        <CuboidCollider args={[0.3, 2.5, 14.0]} position={[3.6, 2.3, 0]} />
+        {/* Right Wall with doorway opening at Z = -2 for Lab 102 */}
+        <CuboidCollider args={[0.3, 2.5, 5.4]} position={[3.6, 2.3, -8.6]} />
+        <CuboidCollider args={[0.3, 2.5, 7.4]} position={[3.6, 2.3, 6.6]} />
+        <CuboidCollider args={[0.3, 0.8, 1.2]} position={[3.6, 4.0, -2.0]} />
         {/* North End Wall behind Titration Door */}
         <CuboidCollider args={[5.0, 2.5, 0.3]} position={[0, 2.3, -11.8]} />
         {/* South Wall behind Exit Door */}
@@ -263,6 +265,15 @@ export function ChemistryLobbyEnvironment() {
         <planeGeometry args={[0.25, 20]} />
         <meshBasicMaterial color="#0284c7" />
       </mesh>
+
+      {/* Amber Floor Strip Branch to Lab 102 (Flame Test) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.7, 0.009, -2]}>
+        <planeGeometry args={[3.2, 0.22]} />
+        <meshBasicMaterial color="#f59e0b" />
+      </mesh>
+
+      {/* Accent PointLight directly highlighting Lab 102 doorway */}
+      <pointLight position={[2.8, 3.8, -2]} color="#f59e0b" intensity={2.5} distance={7} />
 
       {/* White Architectural Ceiling */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 4.4, 0]}>

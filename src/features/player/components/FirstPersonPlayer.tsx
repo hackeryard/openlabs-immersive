@@ -4,6 +4,7 @@ import React, { useRef, useEffect } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { RigidBody, CapsuleCollider, RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
+import { useRouter } from "next/navigation";
 import { useKeyboardInput } from "../hooks/useKeyboardInput";
 import { useRuntimeStore } from "@/features/runtime/store/useRuntimeStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
@@ -30,6 +31,8 @@ export function FirstPersonPlayer({
 }: FirstPersonPlayerProps) {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
   const { camera, scene, gl } = useThree();
+  const router = useRouter();
+  const isExitingRef = useRef(false);
 
   const isPointerLocked = useRuntimeStore((s) => s.isPointerLocked);
   const isHoldingFreeKey = useRuntimeStore((s) => s.isHoldingFreeKey);
@@ -242,6 +245,19 @@ export function FirstPersonPlayer({
       return;
     }
 
+    // Doorway Threshold Auto-Exit: When player walks directly into south exit doorway
+    if (pos.z >= 4.7 && Math.abs(pos.x) <= 1.3 && !isExitingRef.current) {
+      isExitingRef.current = true;
+      useInteractionStore.getState().setNotification("Exiting to Chemistry Hallway...");
+      if (document.pointerLockElement) {
+        try {
+          document.exitPointerLock();
+        } catch {}
+      }
+      router.push("/chemistry");
+      return;
+    }
+
     // 4. Movement handling
     const isModalOpen =
       Boolean(inspectedObject) ||
@@ -365,7 +381,20 @@ export function FirstPersonPlayer({
         const isTargetingBurette = foundTarget?.id === "burette-50" || isTargetingStand;
         const isTargetingFlask = foundTarget?.id === "flask-conical-250" || isTargetingStand;
 
-        if (foundTarget && foundTarget.id === "station-safety") {
+        if (foundTarget && foundTarget.id === "door-exit") {
+          if (!isExitingRef.current) {
+            isExitingRef.current = true;
+            useInteractionStore.getState().setNotification("Exiting to Chemistry Hallway...");
+            if (document.pointerLockElement) {
+              try {
+                document.exitPointerLock();
+              } catch {}
+            }
+            setTimeout(() => {
+              router.push("/chemistry");
+            }, 200);
+          }
+        } else if (foundTarget && foundTarget.id === "station-safety") {
           useInventoryStore.getState().openSafetyModal();
           if (document.pointerLockElement) {
             document.exitPointerLock();

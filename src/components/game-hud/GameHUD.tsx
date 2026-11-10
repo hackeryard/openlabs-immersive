@@ -397,6 +397,25 @@ export function GameHUD({ onLockPointer }: GameHUDProps) {
                   </button>
                 )}
 
+                {/* Exit Doorway Shortcut [E] */}
+                {targetedObject.id === "door-exit" && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.location.href = "/chemistry";
+                    }}
+                    className="flex items-center gap-2.5 rounded-2xl border border-sky-500/60 bg-slate-950/95 px-4 py-2.5 shadow-2xl backdrop-blur-md hover:bg-slate-900 transition hover:border-sky-400 text-left cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 font-bold text-xs text-slate-950 shadow">
+                      E
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-white">Exit to Chemistry Hallway</p>
+                      <p className="text-[11px] text-sky-300">Return to Department Corridor</p>
+                    </div>
+                  </button>
+                )}
+
                 {/* Safety Station Access Shortcut [E] */}
                 {targetedObject.id === "station-safety" && (
                   <button

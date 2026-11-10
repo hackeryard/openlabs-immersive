@@ -73,12 +73,29 @@ export function ChemistryLobbyRuntime() {
               {/* Player starts at entrance facing down the chemistry corridor towards Door 101 */}
               <LobbyPlayer
                 initialPosition={[0, 1.0, 7.0]}
-                doorThresholdTarget={{
-                  x: 0,
-                  z: -9.5,
-                  destination: "/chemistry/titration",
-                  message: "Entering Acid-Base Titration Workstation...",
-                }}
+                doorThresholdTargets={[
+                  {
+                    x: 0,
+                    z: -9.5,
+                    destination: "/chemistry/titration",
+                    message: "Entering Acid-Base Titration Workstation...",
+                    radius: 1.8,
+                  },
+                  {
+                    x: 3.3,
+                    z: -2.0,
+                    destination: "/chemistry/flame-test",
+                    message: "Entering Flame Test Lab...",
+                    radius: 1.8,
+                  },
+                  {
+                    x: 0,
+                    z: 8.8,
+                    destination: "/",
+                    message: "Returning to Main Building Atrium...",
+                    radius: 1.8,
+                  },
+                ]}
               />
             </Physics>
           </Suspense>
