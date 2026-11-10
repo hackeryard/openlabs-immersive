@@ -327,3 +327,4 @@ export function ResearchMicroscopeMesh({ position = [0, 0.95, 0] }: { position?:
     </group>
   );
 }
+

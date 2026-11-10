@@ -229,3 +229,4 @@ export const useMicroscopyStore = create<MicroscopyState>((set, get) => ({
     set({ workflowSteps: updated });
   },
 }));
+

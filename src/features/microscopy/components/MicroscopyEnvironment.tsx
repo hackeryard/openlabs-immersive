@@ -256,3 +256,4 @@ export function MicroscopyEnvironment() {
     </group>
   );
 }
+

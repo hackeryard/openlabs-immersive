@@ -98,3 +98,4 @@ export function ReagentDropperMesh({ position = [-0.18, 0.95, -0.22] }: { positi
     </group>
   );
 }
+

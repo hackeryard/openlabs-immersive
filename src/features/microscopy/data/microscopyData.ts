@@ -254,3 +254,4 @@ export const MICROSCOPY_WORKFLOW_STEPS: MicroscopyWorkflowStep[] = [
     isCompleted: false,
   },
 ];
+

@@ -82,3 +82,4 @@ export function SlideTrayMesh({ position = [-0.48, 0.95, 0.05] }: { position?: [
     </group>
   );
 }
+

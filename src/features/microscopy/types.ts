@@ -88,3 +88,4 @@ export interface MicroscopyWorkflowStep {
   instruction: string;
   isCompleted: boolean;
 }
+

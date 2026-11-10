@@ -224,4 +224,34 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
       expect(flameTestExit.destination).toBe("/chemistry");
     });
   });
+
+  describe("Cinematic Intro Cutscene & Typewriter Tour", () => {
+    it("should manage intro cutscene state lifecycle", () => {
+      const store = useLobbyStore.getState();
+      expect(store.isCutsceneActive).toBe(false);
+      expect(store.cutsceneTime).toBe(0);
+
+      store.startCutscene();
+      expect(useLobbyStore.getState().isCutsceneActive).toBe(true);
+      expect(useLobbyStore.getState().cutsceneTime).toBe(0);
+
+      store.setCutsceneTime(5.2);
+      expect(useLobbyStore.getState().cutsceneTime).toBe(5.2);
+
+      store.stopCutscene();
+      expect(useLobbyStore.getState().isCutsceneActive).toBe(false);
+      expect(useLobbyStore.getState().hasSeenIntro).toBe(true);
+      expect(useLobbyStore.getState().cutsceneTime).toBe(0);
+    });
+
+    it("should close any open modal when cutscene begins", () => {
+      const store = useLobbyStore.getState();
+      store.setIsDirectoryOpen(true);
+      expect(useLobbyStore.getState().isDirectoryOpen).toBe(true);
+
+      store.startCutscene();
+      expect(useLobbyStore.getState().isCutsceneActive).toBe(true);
+      expect(useLobbyStore.getState().isDirectoryOpen).toBe(false);
+    });
+  });
 });

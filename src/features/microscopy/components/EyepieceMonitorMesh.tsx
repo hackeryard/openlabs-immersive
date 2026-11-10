@@ -95,3 +95,4 @@ export function EyepieceMonitorMesh({ position = [0.52, 1.25, -0.05] }: { positi
     </group>
   );
 }
+

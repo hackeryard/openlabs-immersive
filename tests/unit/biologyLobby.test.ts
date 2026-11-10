@@ -46,3 +46,4 @@ describe("Biology Department Corridor & Workstation Directory", () => {
     expect(bioWing?.accentColor).toBe("#10b981");
   });
 });
+

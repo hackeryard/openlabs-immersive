@@ -45,13 +45,22 @@ export function LobbyPlayer({
   const startTransition = useLobbyStore((s) => s.startTransition);
   const setPlayerPos = useLobbyStore((s) => s.setPlayerPos);
   const setPlayerHeading = useLobbyStore((s) => s.setPlayerHeading);
+  const isCutsceneActive = useLobbyStore((s) => s.isCutsceneActive);
 
-  const isModalOpen = isDirectoryOpen || Boolean(comingSoonItem) || Boolean(inspectedDoor) || isTransitioning;
+  const isModalOpen = isDirectoryOpen || Boolean(comingSoonItem) || Boolean(inspectedDoor) || isTransitioning || isCutsceneActive;
   const keys = useKeyboardInput(!isModalOpen);
 
   // Rotation angles
   const yawRef = useRef<number>(Math.PI); // Facing North (-Z)
   const pitchRef = useRef<number>(0);
+
+  // Reset orientation when exiting cutscene
+  useEffect(() => {
+    if (!isCutsceneActive) {
+      yawRef.current = Math.PI;
+      pitchRef.current = 0;
+    }
+  }, [isCutsceneActive]);
 
   // Raycasting
   const raycasterRef = useRef(new THREE.Raycaster());
@@ -62,7 +71,7 @@ export function LobbyPlayer({
   // Mouse Look
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (!document.pointerLockElement) return;
+      if (!document.pointerLockElement || isCutsceneActive) return;
 
       yawRef.current -= e.movementX * mouseSensitivity;
       pitchRef.current -= e.movementY * mouseSensitivity;
@@ -76,7 +85,7 @@ export function LobbyPlayer({
     return () => {
       document.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [mouseSensitivity]);
+  }, [mouseSensitivity, isCutsceneActive]);
 
   // Hotkeys: Tab/M for Directory, Escape to close modals
   useEffect(() => {
@@ -147,7 +156,7 @@ export function LobbyPlayer({
 
   // Frame Update
   useFrame(() => {
-    if (!rigidBodyRef.current) return;
+    if (!rigidBodyRef.current || isCutsceneActive) return;
 
     // 1. Orient Camera
     camera.rotation.order = "YXZ";

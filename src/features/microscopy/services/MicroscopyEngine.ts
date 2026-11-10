@@ -512,3 +512,4 @@ export class MicroscopyEngine {
     ctx.restore();
   }
 }
+

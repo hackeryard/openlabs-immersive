@@ -6,16 +6,32 @@ import { Physics } from "@react-three/rapier";
 import { LobbyEnvironment } from "./LobbyEnvironment";
 import { LobbyPlayer } from "./LobbyPlayer";
 import { LobbyHUD } from "./LobbyHUD";
+import { LobbyCutsceneCamera } from "./LobbyCutsceneCamera";
+import { LobbyCutsceneOverlay } from "./LobbyCutsceneOverlay";
 import { useLobbyStore } from "../store/useLobbyStore";
 
 export function LobbyRuntime() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPointerLocked, setIsPointerLocked] = useState(false);
+  const startCutscene = useLobbyStore((s) => s.startCutscene);
 
-  // Clear transition state whenever lobby runtime mounts
+  // Clear transition state and check if first visit for intro cutscene
   useEffect(() => {
     useLobbyStore.getState().cancelTransition();
-  }, []);
+
+    if (typeof window !== "undefined") {
+      try {
+        const hasWatched = localStorage.getItem("openlabs_intro_watched");
+        if (!hasWatched) {
+          // Delay briefly to allow 3D Canvas initialization
+          const timer = setTimeout(() => {
+            startCutscene();
+          }, 300);
+          return () => clearTimeout(timer);
+        }
+      } catch {}
+    }
+  }, [startCutscene]);
 
   // Sync pointer lock state
   useEffect(() => {
@@ -47,6 +63,9 @@ export function LobbyRuntime() {
       {/* 2D Overlay HUD */}
       <LobbyHUD onLockPointer={handleLockPointer} isPointerLocked={isPointerLocked} />
 
+      {/* Cinematic Intro Cutscene Overlay */}
+      <LobbyCutsceneOverlay />
+
       {/* 3D WebGL Canvas */}
       <div
         className="h-full w-full cursor-crosshair"
@@ -66,6 +85,9 @@ export function LobbyRuntime() {
           }}
         >
           <Suspense fallback={null}>
+            {/* Cinematic Drone Camera Driver */}
+            <LobbyCutsceneCamera />
+
             <Physics gravity={[0, -9.81, 0]}>
               {/* Grand Atrium & Department Corridors */}
               <LobbyEnvironment />
