@@ -89,6 +89,13 @@ export function PhysicsLobbyRuntime() {
                     radius: 1.8,
                   },
                   {
+                    x: -3.3,
+                    z: -2.0,
+                    destination: "/physics/electromagnetism",
+                    message: "Entering Electromagnetism & Induction Lab...",
+                    radius: 1.8,
+                  },
+                  {
                     x: 0,
                     z: 8.8,
                     destination: "/",
