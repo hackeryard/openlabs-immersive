@@ -8,6 +8,7 @@ import { LobbyPlayer } from "./LobbyPlayer";
 import { LobbyHUD } from "./LobbyHUD";
 import { LobbyCutsceneCamera } from "./LobbyCutsceneCamera";
 import { LobbyCutsceneOverlay } from "./LobbyCutsceneOverlay";
+import { LobbyCutsceneFX } from "./LobbyCutsceneFX";
 import { useLobbyStore } from "../store/useLobbyStore";
 
 export function LobbyRuntime() {
@@ -87,6 +88,9 @@ export function LobbyRuntime() {
           <Suspense fallback={null}>
             {/* Cinematic Drone Camera Driver */}
             <LobbyCutsceneCamera />
+
+            {/* Cinematic 3D Holographic Reactor FX */}
+            <LobbyCutsceneFX />
 
             <Physics gravity={[0, -9.81, 0]}>
               {/* Grand Atrium & Department Corridors */}

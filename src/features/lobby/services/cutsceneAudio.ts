@@ -3,9 +3,9 @@
 class CutsceneAudioService {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
+  private ambientGain: GainNode | null = null;
   private droneOsc1: OscillatorNode | null = null;
   private droneOsc2: OscillatorNode | null = null;
-  private droneGain: GainNode | null = null;
 
   private initContext() {
     if (typeof window === "undefined") return;
@@ -22,10 +22,10 @@ class CutsceneAudioService {
 
   public setMuted(muted: boolean) {
     this.isMuted = muted;
-    if (muted && this.droneGain && this.ctx) {
-      this.droneGain.gain.setValueAtTime(0, this.ctx.currentTime);
-    } else if (!muted && this.droneGain && this.ctx) {
-      this.droneGain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+    if (muted && this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setValueAtTime(0, this.ctx.currentTime);
+    } else if (!muted && this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setValueAtTime(0.06, this.ctx.currentTime);
     }
   }
 
@@ -34,7 +34,102 @@ class CutsceneAudioService {
   }
 
   /**
-   * Starts a subtle, cinematic warm ambient synth drone chord
+   * Deep Sub-Bass Power Surge Swell (Boot Sequence)
+   */
+  public playPowerSurge() {
+    if (this.isMuted || typeof window === "undefined") return;
+    try {
+      this.initContext();
+      if (!this.ctx || this.ctx.state !== "running") return;
+
+      const now = this.ctx.currentTime;
+
+      // Sub-bass oscillator charging from 40Hz to 130Hz
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(42, now);
+      osc.frequency.exponentialRampToValueAtTime(128, now + 2.2);
+
+      // Low pass filter
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(80, now);
+      filter.frequency.exponentialRampToValueAtTime(400, now + 2.2);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 1.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 2.5);
+    } catch {
+      // Audio autoplay policy fallback
+    }
+  }
+
+  /**
+   * Heavy High-Voltage Mechanical Relay Snap ("CLACK")
+   */
+  public playRelayClick() {
+    if (this.isMuted || typeof window === "undefined") return;
+    try {
+      this.initContext();
+      if (!this.ctx || this.ctx.state !== "running") return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "square";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(30, now + 0.08);
+
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch {}
+  }
+
+  /**
+   * High-tech typewriter key sound with subtle randomized pitch jitter
+   */
+  public playTypewriterClick() {
+    if (this.isMuted || typeof window === "undefined") return;
+    try {
+      this.initContext();
+      if (!this.ctx || this.ctx.state !== "running") return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1600 + (Math.random() - 0.5) * 800, now);
+
+      gain.gain.setValueAtTime(0.022, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.026);
+    } catch {}
+  }
+
+  /**
+   * Sci-Fi Ambient Drone Loop (warm analog synth pad)
    */
   public startAmbientDrone() {
     if (this.isMuted || typeof window === "undefined") return;
@@ -46,18 +141,15 @@ class CutsceneAudioService {
 
       const now = this.ctx.currentTime;
 
-      // Master drone gain
       const gain = this.ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.045, now + 1.8);
-      this.droneGain = gain;
+      gain.gain.exponentialRampToValueAtTime(0.05, now + 1.5);
+      this.ambientGain = gain;
 
-      // Low-pass filter for smooth cinematic warmth
       const filter = this.ctx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(320, now);
+      filter.frequency.setValueAtTime(380, now);
 
-      // Dual oscillators for subtle detuned sci-fi pad (D2 / A2 chords)
       const osc1 = this.ctx.createOscillator();
       osc1.type = "sine";
       osc1.frequency.setValueAtTime(73.42, now); // D2
@@ -76,17 +168,15 @@ class CutsceneAudioService {
 
       this.droneOsc1 = osc1;
       this.droneOsc2 = osc2;
-    } catch {
-      // Audio autoplay policy fallback
-    }
+    } catch {}
   }
 
   public stopAmbientDrone() {
-    if (this.droneGain && this.ctx) {
+    if (this.ambientGain && this.ctx) {
       try {
         const now = this.ctx.currentTime;
-        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
-        this.droneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+        this.ambientGain.gain.setValueAtTime(this.ambientGain.gain.value, now);
+        this.ambientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
         setTimeout(() => {
           this.droneOsc1?.stop();
           this.droneOsc2?.stop();
@@ -94,7 +184,7 @@ class CutsceneAudioService {
           this.droneOsc2?.disconnect();
           this.droneOsc1 = null;
           this.droneOsc2 = null;
-        }, 700);
+        }, 600);
       } catch {
         this.droneOsc1 = null;
         this.droneOsc2 = null;
@@ -103,37 +193,7 @@ class CutsceneAudioService {
   }
 
   /**
-   * High-tech typewriter key sound (subtle click)
-   */
-  public playTypewriterClick() {
-    if (this.isMuted || typeof window === "undefined") return;
-    try {
-      this.initContext();
-      if (!this.ctx || this.ctx.state !== "running") return;
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      // Short acoustic click (1800Hz transient decaying in 18ms)
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(1200 + Math.random() * 600, now);
-
-      gain.gain.setValueAtTime(0.018, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.025);
-    } catch {
-      // Safe fallback
-    }
-  }
-
-  /**
-   * Soft chime when transition completes
+   * Harmonious Sci-Fi Major-9th Arrival Chime
    */
   public playWelcomeChime() {
     if (this.isMuted || typeof window === "undefined") return;
@@ -142,7 +202,8 @@ class CutsceneAudioService {
       if (!this.ctx || this.ctx.state !== "running") return;
 
       const now = this.ctx.currentTime;
-      const freqs = [587.33, 880.0, 1174.66]; // D5, A5, D6 arpeggio
+      // Dmaj9 arpeggio: D4, F#4, A4, C#5, E5
+      const freqs = [293.66, 369.99, 440.0, 554.37, 659.25];
 
       freqs.forEach((freq, i) => {
         if (!this.ctx) return;
@@ -150,20 +211,18 @@ class CutsceneAudioService {
         const gain = this.ctx.createGain();
 
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
 
-        gain.gain.setValueAtTime(0.035, now + i * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.8);
+        gain.gain.setValueAtTime(0.04, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 1.2);
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
 
-        osc.start(now + i * 0.12);
-        osc.stop(now + i * 0.12 + 0.85);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 1.25);
       });
-    } catch {
-      // Safe fallback
-    }
+    } catch {}
   }
 }
 
