@@ -89,6 +89,13 @@ export function ChemistryLobbyRuntime() {
                     radius: 1.8,
                   },
                   {
+                    x: -3.3,
+                    z: -2.0,
+                    destination: "/chemistry/electrochemistry",
+                    message: "Entering Electrochemistry & Galvanic Cells Lab...",
+                    radius: 1.8,
+                  },
+                  {
                     x: 0,
                     z: 8.8,
                     destination: "/",

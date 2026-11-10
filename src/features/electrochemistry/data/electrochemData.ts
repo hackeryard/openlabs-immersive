@@ -1,0 +1,226 @@
+import {
+  ElectrodeType,
+  ElectrolyteSolution,
+  ElectrochemWorkflowStep,
+  MetalElectrode,
+} from "../types";
+
+export const STANDARD_ELECTRODES: Record<ElectrodeType, MetalElectrode> = {
+  mg: {
+    id: "electrode-mg",
+    type: "mg",
+    name: "Magnesium Ribbon",
+    symbol: "Mg",
+    cationFormula: "Mg²⁺",
+    nElectrons: 2,
+    standardReductionPotential: -2.372,
+    colorHex: "#e2e8f0",
+    appearance: "Silvery-white ductile metal",
+    densityGPerCm3: 1.74,
+  },
+  al: {
+    id: "electrode-al",
+    type: "al",
+    name: "Aluminum Strip",
+    symbol: "Al",
+    cationFormula: "Al³⁺",
+    nElectrons: 3,
+    standardReductionPotential: -1.662,
+    colorHex: "#cbd5e1",
+    appearance: "Silvery metallic luster",
+    densityGPerCm3: 2.7,
+  },
+  zn: {
+    id: "electrode-zn",
+    type: "zn",
+    name: "Zinc Strip",
+    symbol: "Zn",
+    cationFormula: "Zn²⁺",
+    nElectrons: 2,
+    standardReductionPotential: -0.763,
+    colorHex: "#94a3b8",
+    appearance: "Bluish-silver lustrous metal",
+    densityGPerCm3: 7.14,
+  },
+  fe: {
+    id: "electrode-fe",
+    type: "fe",
+    name: "Iron Strip",
+    symbol: "Fe",
+    cationFormula: "Fe²⁺",
+    nElectrons: 2,
+    standardReductionPotential: -0.447,
+    colorHex: "#64748b",
+    appearance: "Dark gray lustrous metal",
+    densityGPerCm3: 7.87,
+  },
+  pb: {
+    id: "electrode-pb",
+    type: "pb",
+    name: "Lead Strip",
+    symbol: "Pb",
+    cationFormula: "Pb²⁺",
+    nElectrons: 2,
+    standardReductionPotential: -0.126,
+    colorHex: "#475569",
+    appearance: "Dull bluish-gray soft metal",
+    densityGPerCm3: 11.34,
+  },
+  cu: {
+    id: "electrode-cu",
+    type: "cu",
+    name: "Copper Strip",
+    symbol: "Cu",
+    cationFormula: "Cu²⁺",
+    nElectrons: 2,
+    standardReductionPotential: 0.342,
+    colorHex: "#b45309",
+    appearance: "Reddish-orange metallic copper",
+    densityGPerCm3: 8.96,
+  },
+  ag: {
+    id: "electrode-ag",
+    type: "ag",
+    name: "Silver Wire",
+    symbol: "Ag",
+    cationFormula: "Ag⁺",
+    nElectrons: 1,
+    standardReductionPotential: 0.799,
+    colorHex: "#f1f5f9",
+    appearance: "Bright reflective white-silver",
+    densityGPerCm3: 10.49,
+  },
+};
+
+export const STANDARD_SOLUTIONS: Record<string, ElectrolyteSolution> = {
+  "sol-zn": {
+    id: "sol-zn",
+    name: "Zinc Sulfate Solution",
+    formula: "ZnSO₄",
+    cationSymbol: "Zn",
+    standardConcentrationM: 1.0,
+    colorHex: "#f8fafc", // Clear colorless
+    solutionAppearance: "Clear transparent aqueous solution",
+  },
+  "sol-cu": {
+    id: "sol-cu",
+    name: "Copper(II) Sulfate Solution",
+    formula: "CuSO₄",
+    cationSymbol: "Cu",
+    standardConcentrationM: 1.0,
+    colorHex: "#0284c7", // Brilliant copper sky-blue
+    solutionAppearance: "Vibrant transparent azure blue solution",
+  },
+  "sol-ag": {
+    id: "sol-ag",
+    name: "Silver Nitrate Solution",
+    formula: "AgNO₃",
+    cationSymbol: "Ag",
+    standardConcentrationM: 1.0,
+    colorHex: "#f8fafc",
+    solutionAppearance: "Clear transparent aqueous solution",
+  },
+  "sol-fe": {
+    id: "sol-fe",
+    name: "Iron(II) Sulfate Solution",
+    formula: "FeSO₄",
+    cationSymbol: "Fe",
+    standardConcentrationM: 1.0,
+    colorHex: "#86efac", // Pale sea green
+    solutionAppearance: "Pale green transparent solution",
+  },
+  "sol-mg": {
+    id: "sol-mg",
+    name: "Magnesium Sulfate Solution",
+    formula: "MgSO₄",
+    cationSymbol: "Mg",
+    standardConcentrationM: 1.0,
+    colorHex: "#f8fafc",
+    solutionAppearance: "Clear transparent aqueous solution",
+  },
+  "sol-pb": {
+    id: "sol-pb",
+    name: "Lead(II) Nitrate Solution",
+    formula: "Pb(NO₃)₂",
+    cationSymbol: "Pb",
+    standardConcentrationM: 1.0,
+    colorHex: "#f8fafc",
+    solutionAppearance: "Clear transparent aqueous solution",
+  },
+};
+
+export const ELECTROCHEM_WORKFLOW_STEPS: ElectrochemWorkflowStep[] = [
+  {
+    step: "safety_ppe",
+    title: "Step 1: Laboratory Safety & Chemical Barrier PPE",
+    objective: "Equip barrier lab coat, chemical splash goggles, and nitrile gloves.",
+    instruction:
+      "Walk to the Emergency Safety Station on the west wall and press [E] to equip complete PPE.",
+    hint: "Heavy metal salts (CuSO₄, Pb(NO₃)₂) require full barrier protection.",
+    requiredActionPrompt: "Equip Safety PPE [E]",
+  },
+  {
+    step: "select_electrodes",
+    title: "Step 2: Choose Metal Electrode Pair (Daniell Cell)",
+    objective: "Select Zinc for the Anode (Left) and Copper for the Cathode (Right).",
+    instruction:
+      "Inspect the electrode rack on the workbench. Select Zinc and Copper to construct the classic Daniell Cell.",
+    hint: "The metal with the lower standard reduction potential undergoes oxidation at the anode.",
+    requiredActionPrompt: "Select Zn & Cu Electrodes [E]",
+  },
+  {
+    step: "fill_electrolytes",
+    title: "Step 3: Prepare Half-Cell Electrolyte Solutions",
+    objective: "Fill Left Beaker with 1.0 M ZnSO₄ and Right Beaker with 1.0 M CuSO₄.",
+    instruction:
+      "Pour 100 mL of 1.0 M ZnSO₄ into the left beaker and 100 mL of 1.0 M CuSO₄ into the right beaker.",
+    hint: "Equal molarity (1.0 M) ensures standard state conditions (Q = 1.0).",
+    requiredActionPrompt: "Fill Beakers with Electrolytes [E]",
+  },
+  {
+    step: "mount_salt_bridge",
+    title: "Step 4: Mount Agar KNO₃ Salt Bridge",
+    objective: "Bridge the two half-cells with an inverted U-tube to complete the internal circuit.",
+    instruction:
+      "Pick up the KNO₃ agar salt bridge from its rack and place it inverted into both beakers.",
+    hint: "Without the salt bridge, charge accumulation halts electron flow within microseconds.",
+    requiredActionPrompt: "Mount Salt Bridge [E]",
+  },
+  {
+    step: "connect_leads",
+    title: "Step 5: Connect Multimeter Leads & Knife Switch",
+    objective: "Connect black negative lead to Zn anode and red positive lead to Cu cathode.",
+    instruction:
+      "Attach black alligator clip to Zinc and red clip to Copper, then close the knife switch [T].",
+    hint: "Anode is negative in galvanic cells; cathode is positive.",
+    requiredActionPrompt: "Close Knife Switch [T / E]",
+  },
+  {
+    step: "measure_standard_emf",
+    title: "Step 6: Measure Standard Cell Potential (EMF)",
+    objective: "Read and record standard cell potential (expected: +1.100 V).",
+    instruction:
+      "Observe the high-precision 7-segment digital multimeter reading. Expected EMF = E°(Cu) - E°(Zn) = 0.342 - (-0.763) = +1.105 V.",
+    hint: "Ensure the multimeter rotary dial is switched to DC 2V mode.",
+    requiredActionPrompt: "Record Standard EMF [E]",
+  },
+  {
+    step: "nernst_concentration_shift",
+    title: "Step 7: Investigate Nernst Concentration Dynamics",
+    objective: "Vary Zn²⁺ and Cu²⁺ concentrations and observe logarithmic voltage shift.",
+    instruction:
+      "Press [N] to open the Nernst Concentration Inspector. Dilute [Zn²⁺] or increase [Cu²⁺] to boost voltage.",
+    hint: "Nernst Equation: E = E° - (0.0592/n) * log([Zn²⁺]/[Cu²⁺]). Decreasing [Zn²⁺] increases cell EMF.",
+    requiredActionPrompt: "Open Nernst Inspector [N]",
+  },
+  {
+    step: "submit_report",
+    title: "Step 8: Generate Certified Electrochemistry Lab Report",
+    objective: "Verify thermodynamic ΔG°, cell notation, and submit certified lab report.",
+    instruction:
+      "Review measured voltage, cell notation, and thermodynamic free energy, then click Submit Report.",
+    hint: "Spontaneous galvanic cells always yield ΔG° < 0 and E°cell > 0.",
+    requiredActionPrompt: "Submit Certified Report [R]",
+  },
+];
+
