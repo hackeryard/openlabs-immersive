@@ -204,7 +204,7 @@ export function ChemistryLobbyEnvironment() {
 
     ctx.fillStyle = "#10b981";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText("● LAB 101 (TITRATION) & LAB 102 (FLAME TEST) ACTIVE", 512, 205);
+    ctx.fillText("● LAB 101, LAB 102 & LAB 103 ALL ACTIVE & READY", 512, 205);
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
@@ -239,9 +239,11 @@ export function ChemistryLobbyEnvironment() {
         <CuboidCollider args={[5.0, 0.2, 14.0]} position={[0, -0.2, 0]} />
         {/* Ceiling */}
         <CuboidCollider args={[5.0, 0.2, 14.0]} position={[0, 4.6, 0]} />
-        {/* Left Wall */}
-        <CuboidCollider args={[0.3, 2.5, 14.0]} position={[-3.6, 2.3, 0]} />
-        {/* Right Wall with doorway opening at Z = -2 for Lab 102 */}
+        {/* Left Wall with doorway opening at Z = -2 for Lab 103 (Electrochemistry) */}
+        <CuboidCollider args={[0.3, 2.5, 5.4]} position={[-3.6, 2.3, -8.6]} />
+        <CuboidCollider args={[0.3, 2.5, 7.4]} position={[-3.6, 2.3, 6.6]} />
+        <CuboidCollider args={[0.3, 0.8, 1.2]} position={[-3.6, 4.0, -2.0]} />
+        {/* Right Wall with doorway opening at Z = -2 for Lab 102 (Flame Test) */}
         <CuboidCollider args={[0.3, 2.5, 5.4]} position={[3.6, 2.3, -8.6]} />
         <CuboidCollider args={[0.3, 2.5, 7.4]} position={[3.6, 2.3, 6.6]} />
         <CuboidCollider args={[0.3, 0.8, 1.2]} position={[3.6, 4.0, -2.0]} />
@@ -274,6 +276,15 @@ export function ChemistryLobbyEnvironment() {
 
       {/* Accent PointLight directly highlighting Lab 102 doorway */}
       <pointLight position={[2.8, 3.8, -2]} color="#f59e0b" intensity={2.5} distance={7} />
+
+      {/* Emerald Floor Strip Branch to Lab 103 (Electrochemistry) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.7, 0.009, -2]}>
+        <planeGeometry args={[3.2, 0.22]} />
+        <meshBasicMaterial color="#10b981" />
+      </mesh>
+
+      {/* Accent PointLight directly highlighting Lab 103 doorway */}
+      <pointLight position={[-2.8, 3.8, -2]} color="#10b981" intensity={2.5} distance={7} />
 
       {/* White Architectural Ceiling */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 4.4, 0]}>
