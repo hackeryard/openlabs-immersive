@@ -246,9 +246,9 @@ export function FlameTestPlayer({
     camera.rotation.x = pitch.current;
     camera.rotation.z = 0;
 
-    // 2. Player translation sync
+    // 2. Player translation sync (eye level at realistic 1.65m height)
     const pos = rigidBodyRef.current.translation();
-    camera.position.set(pos.x, pos.y + 0.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.65, pos.z);
 
     // 3. Fallback respawn if fallen out of bounds
     if (pos.y < -5) {
@@ -364,7 +364,7 @@ export function FlameTestPlayer({
       mass={75}
       linearDamping={4}
     >
-      <CapsuleCollider args={[0.5, 0.35]} position={[0, 0, 0]} />
+      <CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]} />
     </RigidBody>
   );
 }

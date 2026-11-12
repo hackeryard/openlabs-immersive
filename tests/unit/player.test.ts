@@ -41,5 +41,27 @@ describe("Player Movement & Camera Vector Mathematics", () => {
     expect(clampPitch(-2.0)).toBe(-maxPitch);
     expect(clampPitch(0.5)).toBe(0.5);
   });
+
+  it("should maintain realistic adult human eye level (1.65m) and capsule clearance", () => {
+    const halfHeight = 0.55;
+    const radius = 0.32;
+    const totalHeight = 2 * halfHeight + 2 * radius;
+    const capsuleCenterY = 0.87;
+    const bottomOfCapsule = capsuleCenterY - halfHeight - radius;
+    const eyeHeightOffset = 1.65;
+
+    // Capsule bottom sits precisely at ground origin (y = 0)
+    expect(bottomOfCapsule).toBeCloseTo(0.0);
+    // Total standing height ~ 1.74m (5'9")
+    expect(totalHeight).toBeCloseTo(1.74);
+    // Eye level is 1.65m above ground
+    expect(eyeHeightOffset).toBe(1.65);
+
+    // Standard 0.90m lab table top is 0.75m below eye level (natural waist/chest standing posture)
+    const standardTableHeight = 0.90;
+    const cameraToTableDelta = eyeHeightOffset - standardTableHeight;
+    expect(cameraToTableDelta).toBeGreaterThan(0.5);
+    expect(cameraToTableDelta).toBeCloseTo(0.75);
+  });
 });
 

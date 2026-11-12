@@ -54,7 +54,7 @@ graph TD
 - **Responsibilities:** Renders 3D geometry, PBR materials, custom liquid shaders, procedural particle sparks, lighting, and HUD overlays.
 - **Strict Isolation:** Visual components **never** perform scientific calculations or physics equations inside `useFrame` render loops.
 - **Lighting Invariant:** All environments employ high-CRI luminaire illumination with `ambientLight` intensity $\ge 1.35$ and balanced directional luminaires to guarantee clear visibility without dark room artifacts.
-- **Physics Collider Standard:** All first-person avatars utilize `@react-three/rapier` capsule colliders `<CapsuleCollider args={[0.55, 0.35]}>` paired with dynamic kinematic character controllers to eliminate floor penetration and clipping.
+- **Physics Collider & Eye Level Standard:** All first-person avatars utilize `@react-three/rapier` capsule colliders `<CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]}>` with eye camera anchored at `pos.y + 1.65` ($1.65\text{ m}$). This grounds the capsule baseline precisely at $y=0$ (standing height $1.74\text{ m}$), places standard $0.90\text{ m}$ laboratory workbenches at natural waist height, and prevents characters from walking under tables.
 
 ### 2. Interaction & Navigation Layer (`features/interaction`, `features/*-lobby`)
 - **Raycasting:** Camera-centered raycasting identifies interactive apparatus, glassware, kiosks, and dials up to $2.5\text{ m}$ away.

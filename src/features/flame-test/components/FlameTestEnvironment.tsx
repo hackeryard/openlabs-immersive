@@ -146,12 +146,12 @@ export function FlameTestEnvironment() {
       {/* ========================================================================= */}
       {/* 2. CENTRAL FLAME TEST WORKBENCH                                          */}
       {/* ========================================================================= */}
-      <group position={[0, 0, -0.6]}>
-        {/* Bench Collider */}
-        <RigidBody type="fixed" colliders={false}>
-          <CuboidCollider args={[1.6, 0.47, 0.65]} position={[0, 0.47, 0]} />
-        </RigidBody>
+      {/* Solid Workbench Collider: exactly at z=-0.6m, y from 0 to 0.94m */}
+      <RigidBody type="fixed" colliders={false} position={[0, 0.47, -0.6]}>
+        <CuboidCollider args={[1.6, 0.47, 0.65]} />
+      </RigidBody>
 
+      <group position={[0, 0, -0.6]}>
         {/* Bench Top (Heavy ceramic white heat-resistant surface) */}
         <mesh
           position={[0, 0.92, 0]}

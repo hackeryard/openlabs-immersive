@@ -59,7 +59,7 @@ export function MicroscopyPlayer({
     camera.quaternion.setFromEuler(euler.current);
 
     const pos = rbRef.current.translation();
-    camera.position.set(pos.x, pos.y + 0.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.65, pos.z);
 
     // Doorway threshold detection (Exit at south wall z >= 4.2)
     if (!hasExited.current && pos.z >= 4.2 && Math.abs(pos.x) <= 1.5) {
@@ -109,7 +109,7 @@ export function MicroscopyPlayer({
       friction={0.2}
       linearDamping={0.5}
     >
-      <CapsuleCollider args={[0.55, 0.35]} position={[0, 0.55, 0]} />
+      <CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]} />
     </RigidBody>
   );
 }
