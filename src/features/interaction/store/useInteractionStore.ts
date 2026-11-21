@@ -19,13 +19,16 @@ interface InteractionState {
   targetedSurface: TargetedPlacementSurface | null;
   inspectedObject: InteractableObject | null;
   notification: string | null;
+  isPouring: boolean;
 
   // Actions
   setHeldItem: (item: HeldItem | null) => void;
   setTargetedObject: (target: (InteractableObject & { distance: number }) | null) => void;
   setTargetedSurface: (surface: TargetedPlacementSurface | null) => void;
+  setIsPouring: (isPouring: boolean) => void;
   pickup: (objectId: string) => boolean;
-  placeHeldItem: () => boolean;
+  placeHeldItem: (targetPos?: [number, number, number]) => boolean;
+  dropHeldItem: () => boolean;
   unmountTargeted: () => boolean;
   deliverReagent: () => boolean;
   dispenseDrop: () => boolean;
@@ -44,10 +47,12 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
     targetedSurface: null,
     inspectedObject: null,
     notification: null,
+    isPouring: false,
 
     setHeldItem: (item) => set({ heldItem: item }),
     setTargetedObject: (target) => set({ targetedObject: target }),
     setTargetedSurface: (surface) => set({ targetedSurface: surface }),
+    setIsPouring: (isPouring) => set({ isPouring }),
 
     pickup: (objectId) => {
       const state = get();
@@ -194,6 +199,23 @@ export const useInteractionStore = create<InteractionState>((set, get) => {
         setTimeout(() => set({ notification: null }), 3000);
         return false;
       }
+    },
+
+    dropHeldItem: () => {
+      const state = get();
+      if (!state.heldItem) return false;
+      const itemName = state.heldItem.name;
+      set({
+        heldItem: null,
+        targetedSurface: null,
+        notification: `Dropped: ${itemName}`,
+      });
+      setTimeout(() => {
+        if (get().notification?.startsWith("Dropped")) {
+          set({ notification: null });
+        }
+      }, 3000);
+      return true;
     },
 
     unmountTargeted: () => {

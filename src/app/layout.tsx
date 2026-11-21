@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { DesktopOnlyBarrier } from "@/components/common/DesktopOnlyBarrier";
 
 export const metadata: Metadata = {
   title: "OpenLabs Immersive — 3D Virtual Science Laboratory",
@@ -14,6 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-slate-950 text-slate-100 antialiased">
+        <DesktopOnlyBarrier />
         {children}
       </body>
     </html>

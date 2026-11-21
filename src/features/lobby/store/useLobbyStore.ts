@@ -15,6 +15,11 @@ interface LobbyState {
   transitionMessage: string;
   transitionDestination: string | null;
 
+  // Cinematic Intro Cutscene State
+  isCutsceneActive: boolean;
+  cutsceneTime: number;
+  hasSeenIntro: boolean;
+
   // Actions
   setTargetedDoor: (door: AnyTargetable | null) => void;
   openComingSoon: (title: string, subtitle?: string) => void;
@@ -30,6 +35,11 @@ interface LobbyState {
   clearTeleport: () => void;
   startTransition: (message: string, destination: string) => void;
   cancelTransition: () => void;
+
+  startCutscene: () => void;
+  stopCutscene: () => void;
+  setCutsceneTime: (t: number) => void;
+  setHasSeenIntro: (seen: boolean) => void;
 
   // Backward compatibility alias for tests
   inspectedDoor: AnyTargetable | null;
@@ -48,6 +58,10 @@ export const useLobbyStore = create<LobbyState>((set) => ({
   isTransitioning: false,
   transitionMessage: "",
   transitionDestination: null,
+
+  isCutsceneActive: false,
+  cutsceneTime: 0,
+  hasSeenIntro: false,
 
   setTargetedDoor: (door) => set({ targetedDoor: door }),
   openComingSoon: (title, subtitle) =>
@@ -113,4 +127,31 @@ export const useLobbyStore = create<LobbyState>((set) => ({
       transitionMessage: "",
       transitionDestination: null,
     }),
+
+  startCutscene: () =>
+    set({
+      isCutsceneActive: true,
+      cutsceneTime: 0,
+      isDirectoryOpen: false,
+      isControlsOpen: false,
+      comingSoonItem: null,
+      targetedDoor: null,
+    }),
+
+  stopCutscene: () => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("openlabs_intro_watched", "true");
+      } catch {}
+    }
+    set({
+      isCutsceneActive: false,
+      hasSeenIntro: true,
+      cutsceneTime: 0,
+    });
+  },
+
+  setCutsceneTime: (t: number) => set({ cutsceneTime: t }),
+
+  setHasSeenIntro: (seen: boolean) => set({ hasSeenIntro: seen }),
 }));

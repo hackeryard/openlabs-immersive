@@ -9,6 +9,7 @@ import { useElectrochemStore } from "../store/useElectrochemStore";
 import { useInventoryStore } from "@/features/inventory/store/useInventoryStore";
 import { useInteractionStore } from "@/features/interaction/store/useInteractionStore";
 import { useKeyboardInput } from "@/features/player/hooks/useKeyboardInput";
+import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
 interface ElectrochemPlayerProps {
   initialPosition?: [number, number, number];
@@ -241,9 +242,9 @@ export function ElectrochemPlayer({
     camera.rotation.x = pitch.current;
     camera.rotation.z = 0;
 
-    // 2. Player translation sync
+    // 2. Player translation sync (eye level at realistic 1.80m height)
     const pos = rigidBodyRef.current.translation();
-    camera.position.set(pos.x, pos.y + 0.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.80, pos.z);
 
     // 3. Fallback respawn if fallen out of bounds
     if (pos.y < -5) {
@@ -350,17 +351,20 @@ export function ElectrochemPlayer({
   });
 
   return (
-    <RigidBody
-      ref={rigidBodyRef}
-      colliders={false}
-      type="dynamic"
-      position={initialPosition}
-      enabledRotations={[false, false, false]}
-      mass={75}
-      linearDamping={4}
-    >
-      <CapsuleCollider args={[0.5, 0.35]} position={[0, 0, 0]} />
-    </RigidBody>
+    <>
+      <RigidBody
+        ref={rigidBodyRef}
+        colliders={false}
+        type="dynamic"
+        position={initialPosition}
+        enabledRotations={[false, false, false]}
+        mass={75}
+        linearDamping={4}
+      >
+        <CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]} />
+      </RigidBody>
+      <HeldItemView />
+    </>
   );
 }
 

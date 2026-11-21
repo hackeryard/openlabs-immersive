@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import { useKeyboardInput } from "@/features/player/hooks/useKeyboardInput";
 import { useProjectileStore } from "../store/useProjectileStore";
+import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
 interface ProjectilePlayerProps {
   initialPosition?: [number, number, number];
@@ -119,9 +120,9 @@ export function ProjectilePlayer({
     camera.rotation.x = pitchRef.current;
     camera.rotation.z = 0;
 
-    // 2. Sync Camera position to physics body
+    // 2. Sync Camera position to physics body (eye level at realistic 1.80m height)
     const pos = rigidBodyRef.current.translation();
-    camera.position.set(pos.x, pos.y + 0.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.80, pos.z);
 
     // 3. Fallback respawn if fallen
     if (pos.y < -5) {
@@ -188,17 +189,20 @@ export function ProjectilePlayer({
   });
 
   return (
-    <RigidBody
-      ref={rigidBodyRef}
-      colliders={false}
-      mass={75}
-      type="dynamic"
-      position={initialPosition}
-      enabledRotations={[false, false, false]}
-      linearDamping={0.8}
-    >
-      <CapsuleCollider args={[0.55, 0.35]} position={[0, 0.9, 0]} />
-    </RigidBody>
+    <>
+      <RigidBody
+        ref={rigidBodyRef}
+        colliders={false}
+        mass={75}
+        type="dynamic"
+        position={initialPosition}
+        enabledRotations={[false, false, false]}
+        linearDamping={0.8}
+      >
+        <CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]} />
+      </RigidBody>
+      <HeldItemView />
+    </>
   );
 }
 

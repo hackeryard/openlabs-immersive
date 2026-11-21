@@ -234,9 +234,9 @@ export function FirstPersonPlayer({
     camera.rotation.x = pitchRef.current;
     camera.rotation.z = 0;
 
-    // 2. Sync Camera position to player physics body
+    // 2. Sync Camera position to player physics body (realistic adult eye level at 1.80m)
     const pos = rigidBodyRef.current.translation();
-    camera.position.set(pos.x, pos.y + 0.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.80, pos.z);
 
     // 3. Fallback respawn if fallen out of bounds
     if (pos.y < -5) {
@@ -481,7 +481,7 @@ export function FirstPersonPlayer({
         mass={75}
         linearDamping={4}
       >
-        <CapsuleCollider args={[0.45, 0.32]} position={[0, 0, 0]} />
+        <CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]} />
       </RigidBody>
 
       {/* Render held item in player view */}

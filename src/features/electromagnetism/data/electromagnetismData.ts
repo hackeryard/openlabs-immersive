@@ -92,3 +92,4 @@ export const ELECTROMAGNETISM_WORKFLOW_STEPS: ElectromagnetismWorkflowStep[] = [
     isCompleted: false,
   },
 ];
+

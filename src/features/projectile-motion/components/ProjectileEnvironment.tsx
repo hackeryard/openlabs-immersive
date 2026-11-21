@@ -193,7 +193,11 @@ export function ProjectileEnvironment() {
         <meshStandardMaterial color="#ffffff" roughness={0.1} metalness={0.9} />
       </mesh>
 
-      {/* Control Console Desk near Cannon */}
+      {/* Control Console Desk near Cannon with Solid Collider */}
+      <RigidBody type="fixed" colliders={false} position={[-2, 0.45, 3.2]}>
+        <CuboidCollider args={[0.95, 0.45, 0.5]} />
+      </RigidBody>
+
       <group position={[-2, 0, 3.2]}>
         {/* Desk Top */}
         <mesh position={[0, 0.85, 0]}>

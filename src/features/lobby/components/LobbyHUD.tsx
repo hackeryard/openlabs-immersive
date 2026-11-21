@@ -45,6 +45,8 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
   const startTransition = useLobbyStore((s) => s.startTransition);
   const cancelTransition = useLobbyStore((s) => s.cancelTransition);
   const playerPos = useLobbyStore((s) => s.playerPos);
+  const isCutsceneActive = useLobbyStore((s) => s.isCutsceneActive);
+  const startCutscene = useLobbyStore((s) => s.startCutscene);
 
   // Clear transition whenever pathname changes or on initial mount
   useEffect(() => {
@@ -80,6 +82,8 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
     }
   }, [isTransitioning, transitionDestination, router, cancelTransition]);
 
+  if (isCutsceneActive) return null;
+
   return (
     <div className="pointer-events-none absolute inset-0 select-none overflow-hidden z-20 font-sans">
       {/* ========================================================
@@ -111,6 +115,15 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
 
         {/* Quick HUD Actions */}
         <div className="flex items-center gap-2.5">
+          <button
+            onClick={startCutscene}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-300 backdrop-blur transition hover:border-sky-400 hover:bg-sky-900/80"
+            title="Watch cinematic campus flythrough tour"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+            <span>Tour</span>
+          </button>
+
           <button
             onClick={toggleDirectory}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur transition hover:border-slate-500 hover:bg-slate-800"
@@ -278,9 +291,16 @@ export function LobbyHUD({ onLockPointer, isPointerLocked }: LobbyHUDProps) {
                 <span className="text-xs font-semibold text-slate-300">
                   Fast-Travel Teleport:
                 </span>
-                <span className="text-[11px] text-slate-500">
-                  Click point to jump immediately
-                </span>
+                <button
+                  onClick={() => {
+                    setIsDirectoryOpen(false);
+                    startCutscene();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-950/40 px-2.5 py-1 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
+                >
+                  <Sparkles className="h-3 w-3 text-sky-400" />
+                  <span>Replay Cinematic Tour</span>
+                </button>
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {FAST_TRAVEL_POINTS.map((pt) => (

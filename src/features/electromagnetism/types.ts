@@ -55,3 +55,4 @@ export interface ElectromagnetismWorkflowStep {
   targetGoal: string;
   isCompleted: boolean;
 }
+
