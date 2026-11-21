@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { RigidBody, CapsuleCollider, RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
 import { useRouter } from "next/navigation";
+import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
 interface MicroscopyPlayerProps {
   initialPosition?: [number, number, number];
@@ -59,7 +60,7 @@ export function MicroscopyPlayer({
     camera.quaternion.setFromEuler(euler.current);
 
     const pos = rbRef.current.translation();
-    camera.position.set(pos.x, pos.y + 1.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.80, pos.z);
 
     // Doorway threshold detection (Exit at south wall z >= 4.2)
     if (!hasExited.current && pos.z >= 4.2 && Math.abs(pos.x) <= 1.5) {
@@ -99,18 +100,21 @@ export function MicroscopyPlayer({
   });
 
   return (
-    <RigidBody
-      ref={rbRef}
-      type="dynamic"
-      colliders={false}
-      position={initialPosition}
-      enabledRotations={[false, false, false]}
-      mass={75}
-      friction={0.2}
-      linearDamping={0.5}
-    >
-      <CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]} />
-    </RigidBody>
+    <>
+      <RigidBody
+        ref={rbRef}
+        type="dynamic"
+        colliders={false}
+        position={initialPosition}
+        enabledRotations={[false, false, false]}
+        mass={75}
+        friction={0.2}
+        linearDamping={0.5}
+      >
+        <CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]} />
+      </RigidBody>
+      <HeldItemView />
+    </>
   );
 }
 

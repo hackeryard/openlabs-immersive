@@ -51,7 +51,7 @@ This document defines the 3D asset standards, polygon budgets, material pipeline
 ## Physics Colliders & Boundaries
 
 - **Player Avatars:**
-  - Always use `<CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]}>` with eye camera set at `pos.y + 1.65` ($1.65\text{ m}$). This grounds the character baseline at $y=0$ (standing height $1.74\text{ m}$), ensures standing eye level looks downward at workbenches from $0.75\text{ m}$ above, and prevents walking under tables.
+  - Always use `<CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]}>` with eye camera set at `pos.y + 1.80` ($1.80\text{ m}$). This grounds the character baseline at $y=0$ (standing height $1.90\text{ m}$), ensures standing eye level looks downward at workbenches from $0.90\text{ m}$ above, and prevents walking under tables or feeling small.
 - **Floors & Workbenches:**
   - All laboratory workbenches must have solid fixed colliders spanning from floor $y=0$ to the tabletop surface.
   - Use `<CuboidCollider>` for flat horizontal surfaces, preventing physical jitter.

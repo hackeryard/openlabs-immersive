@@ -68,10 +68,11 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
   });
 
   describe("Chemistry Department Corridor & Experiment Doors", () => {
-    it("should provide active Lab 101 (Titration), Lab 102 (Flame Test) and Lab 103 (Electrochemistry)", () => {
+    it("should provide active Lab 101 (Titration), Lab 102 (Flame Test), Lab 103 (Electrochemistry) and Lab 104 (Reaction Lab)", () => {
       const door101 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-101");
       const door102 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-102");
       const door103 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-103");
+      const door104 = CHEMISTRY_EXPERIMENT_DOORS.find((d) => d.id === "door-chem-104");
 
       expect(door101).toBeDefined();
       expect(door101?.isAvailable).toBe(true);
@@ -84,6 +85,10 @@ describe("OpenLabs Building Lobby & Subject Navigation", () => {
       expect(door103).toBeDefined();
       expect(door103?.isAvailable).toBe(true);
       expect(door103?.destinationUrl).toBe("/chemistry/electrochemistry");
+
+      expect(door104).toBeDefined();
+      expect(door104?.isAvailable).toBe(true);
+      expect(door104?.destinationUrl).toBe("/chemistry/reaction-lab");
     });
 
     it("should contain an Exit door back to the Main Building Atrium (/)", () => {

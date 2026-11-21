@@ -26,8 +26,8 @@ These rules govern all AI coding assistants, agents, and contributors working in
    - All laboratory and corridor environments must include `<ambientLight intensity={1.35} />` (or higher) combined with balanced directional and overhead luminaires. Scientific apparatus, glassware, and text HUDs must be immediately legible upon entry.
 
 6. **Avatar Physics & Eye Level Invariant:**
-   - Every first-person player controller must utilize a Rapier capsule collider `<CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]}>` with eye camera anchored at `pos.y + 1.65` ($1.65\text{ m}$).
-   - This keeps the avatar grounded at $y=0$ (standing height $1.74\text{ m}$), places laboratory workbenches at natural standing waist height ($0.75\text{ m}$ below eyes), and prevents avatars from walking under tables.
+   - Every first-person player controller must utilize a Rapier capsule collider `<CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]}>` with eye camera anchored at `pos.y + 1.80` ($1.80\text{ m}$).
+   - This keeps the avatar grounded at $y=0$ (standing height $1.90\text{ m}$), places laboratory workbenches at natural standing waist height ($0.85\text{ m}$ to $0.90\text{ m}$ below eyes), and prevents avatars from walking under tables or feeling small.
    - All laboratory tables and desks must have corresponding solid fixed colliders spanning from $y=0$ to the tabletop height.
 
 7. **Doorway Threshold Auto-Exit Standard:**

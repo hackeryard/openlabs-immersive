@@ -56,7 +56,11 @@ export type HeldModelType =
   | "burette-stand"
   | "test-tubes"
   | "funnel"
-  | "white-tile";
+  | "white-tile"
+  | "element-jar"
+  | "spatula"
+  | "watch-glass"
+  | "test-tube";
 
 export interface HeldItem {
   id: string;
@@ -66,6 +70,11 @@ export interface HeldItem {
   modelType: HeldModelType;
   color?: string;
   liquidColor?: string;
+  formula?: string;
+  amount?: number;
+  unit?: "g" | "mL" | "mol";
+  concentration?: number;
+  isSolute?: boolean;
   metadata?: Record<string, any>;
 }
 

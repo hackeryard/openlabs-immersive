@@ -7,10 +7,11 @@ This roadmap tracks the development milestones, deployed workstations, scientifi
 ## Executive Progress Summary
 
 - **Campus Hubs:** Grand Atrium (`/`), Chemistry Wing (`/chemistry`), Physics Wing (`/physics`), Biology Wing (`/biology`)
-- **Active 3D Workstations:** 7 deployed interactive laboratory stations
-- **Automated Unit Tests:** 186/186 passing tests (18 test suites, 100% pass rate)
-- **Static App Routes:** 14 prerendered Next.js 14 production routes
+- **Active 3D Workstations:** 8 deployed interactive laboratory stations
+- **Automated Unit Tests:** 208/208 passing tests (19 test suites, 100% pass rate)
+- **Static App Routes:** 15 prerendered Next.js 14 production routes
 - **Interactive Cutscene:** AAA 4-act orbital drone sequence with Web Audio synthesizer score
+- **First-Person Viewmodel:** Animated 3D hands & arms (white lab coat cuffs `#f8fafc` + cyan nitrile safety gloves `#0284c7`), walking sway, idle breathing, reaching gesture, physical picking, smooth pouring stream animation, and drop/place controls unified across all 9 player controllers platform-wide.
 
 ---
 
@@ -24,7 +25,7 @@ This roadmap tracks the development milestones, deployed workstations, scientifi
 | **Phase 3** | Chemistry Wing & Analytical Workstations | Chemistry corridor (`/chemistry`), Lab 101 Titration, Lab 102 Flame Test, Lab 103 Electrochemistry | **Completed** |
 | **Phase 4** | Physics Wing & Mechanics/Optics/EM Stations | Physics corridor (`/physics`), Lab 201 Projectile Motion, Lab 202 Laser Optics, Lab 203 Electromagnetism | **Completed** |
 | **Phase 5** | Biology Wing & Cytology Workstations | Biology corridor (`/biology`), Lab 301 Cellular Microscopy, optical physics engine, procedural cytology renderer | **Completed** |
-| **Phase 6** | Verification, Quality Assurance & Route Mapping | 186 Vitest unit tests passing, 14 production pages generated, doorway threshold auto-exit navigation across all rooms | **Completed** |
+| **Phase 6** | Universal Reaction & Synthesis Laboratory | Lab 104 Universal Chemical Reaction & Synthesis Lab (`/chemistry/reaction-lab`), full 118-element periodic matrix, unconstrained quantities (g, mL, M, mol), precipitation/gas/redox/neutralization simulation | **Completed** |
 | **Phase 7** | Advanced Biology Laboratories Expansion | Lab 302 Agarose Gel Electrophoresis, Lab 303 Enzyme Kinetics & Spectrophotometry | **Planned (Next)** |
 | **Phase 8** | Cross-Platform Ecosystem & Cloud Persistence | Shared SSO cookie authentication (`.openlabs.org.in`), cloud progress sync (`/api/xp/complete`), Draco/Meshopt LOD streaming | **Planned** |
 
@@ -62,6 +63,13 @@ This roadmap tracks the development milestones, deployed workstations, scientifi
 - **3D Apparatus:** Dual half-cell beakers ($Zn$, $Cu$, $Ag$, $Fe$ electrodes in $1.0\text{ M}$ electrolyte solutions), selectable salt bridges (porous porcelain, agar-$KNO_3$), high-impedance digital multimeter with switchable DC voltage / current probes, crocodile clip wiring.
 - **HUD & Tools:** Cell potential readout, half-cell reaction balanced equations, Gibbs free energy ($\Delta G = -nFE$), and electrochemistry trial report modal.
 - **Tests:** `tests/unit/electrochem.test.ts` (17 tests).
+
+#### Lab 104: Universal Chemical Reaction & Synthesis Laboratory (`/chemistry/reaction-lab`)
+- **Scientific Engine:** `ReactionEvaluator.ts` (Unconstrained stoichiometry, dynamic chemical equilibrium, limiting reagent kinetics, enthalpy $\Delta H$ and temperature shifts, logarithmic $\text{pH}$ calculation, selective double replacement precipitation, gas evolution / effervescence dynamics, and universal binary periodic element combination predictions based on electronegativity $\Delta EN$).
+- **Dispensary & Matrix:** Complete 118-element periodic matrix (Hydrogen $Z=1$ to Oganesson $Z=118$) + bench reagents catalog (strong/weak acids, bases, reactive salts, indicators, organic solvents) with unconstrained mass ($g$), volume ($mL$), concentration ($M$), and molar ($mol$) dosing.
+- **3D Apparatus:** $500\text{ mL}$ borosilicate volumetric reaction beaker with procedural dynamic liquid levels and color shifts, precipitate sediment layer, magnetic hotplate stirrer with adjustable RPM, 3-mode Bunsen burner (safety, heating, roaring flames) with thermal convective transfer, wash bottle for pure $H_2O$ dilution, digital scale tare readout, and dual submersed $\text{pH}$ & temperature probes.
+- **HUD & Tools:** Full interactive periodic table dispensary modal, category filter tabs, analytical telemetry header, guided discovery experiment demos (Golden Rain $PbI_2$, Sodium explosion, Neutralization, $H_2$ gas effervescence, $AgCl$ precipitation, $MgO$ synthesis, Elephant Toothpaste), digital research notebook with persistent reaction history.
+- **Tests:** `tests/unit/reactionLab.test.ts` (16 tests).
 
 ---
 

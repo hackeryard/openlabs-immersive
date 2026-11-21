@@ -19,6 +19,7 @@ Built with **Next.js 14 App Router**, **Three.js**, **React Three Fiber (R3F)**,
 | **Lab 101: Titration** | `/chemistry/titration` | Headless stoichiometry & Henderson-Hasselbalch engine, dynamic phenolphthalein color transition ($\text{pH } 8.2\text{--}10.0$), clamped glass burette with precision stopcock, magnetic stirrer, conical flask with liquid meniscus shader, and digital $\text{pH}$ meter. |
 | **Lab 102: Flame Test** | `/chemistry/flame-test` | Atomic excitation & Planck-Einstein engine ($E=h\nu$), Bunsen burner with air-collar flame regulation (luminous $\to$ blue roaring), nichrome loops, 6 metal salt samples ($Li^+, Na^+, K^+, Ca^{2+}, Sr^{2+}, Cu^{2+}$), spectroscope diffraction line overlay. |
 | **Lab 103: Electrochemistry** | `/chemistry/electrochemistry` | Galvanic thermodynamics & Nernst equation engine ($E_{cell} = E^\circ - \frac{RT}{nF}\ln Q$), Daniell cell beakers ($Zn, Cu, Ag, Fe$), porous porcelain / agar salt bridges, high-impedance digital multimeter, electron flow animation. |
+| **Lab 104: Universal Reaction & Synthesis** | `/chemistry/reaction-lab` | Unconstrained universal stoichiometry and chemical synthesis engine, complete 118-element periodic matrix dispensary ($Z=1\text{ to }118$) + bench reagents catalog with unconstrained mass ($g$), volume ($mL$), concentration ($M$), and molar ($mol$) dosing, dynamic double displacement precipitation (Golden Rain $PbI_2$, $AgCl$), gas evolution ($H_2, CO_2$), acid-base exothermic neutralization, binary combination prediction, 3-mode Bunsen burner, magnetic hotplate stirrer, analytical balance, digital $\text{pH}$/thermometer probes, and lab notebook. |
 
 ### Physics Wing (`/physics`)
 | Workstation | Route | Scientific Engine & Apparatus |
@@ -43,9 +44,11 @@ Built with **Next.js 14 App Router**, **Three.js**, **React Three Fiber (R3F)**,
 | **`W` / `A` / `S` / `D`** | Move avatar across laboratory floors |
 | **`Shift` (Hold)** | Sprint / Accelerate movement |
 | **`Mouse Look`** | Look around in 360° first-person view (click canvas to lock pointer) |
-| **`Space`** | Jump avatar / Skip cinematic cutscene |
+| **`Space`** | Jump avatar / Skip cinematic cutscene / Secondary pour near beaker |
 | **`Esc`** | Release pointer lock / Dismiss modals / Skip cutscene |
-| **`E`** | Interact with kiosks, directory panels, and apparatus |
+| **`E`** | Interact with kiosks, directory panels, and pick up physical shelf bottles/jars/tools |
+| **`Left Click` / `P`** | Pour held reagent bottle/jar/solvent into targeted beaker (animated liquid stream & reaction trigger) |
+| **`G` / `Q`** | Place down held item properly onto bench/shelf surface, or drop onto floor |
 | **`Tab`** | Toggle on-screen laboratory guide and telemetry report |
 | **Walk Through Doorway** | Automatic zone transition to wing corridor or Grand Atrium (no escape key required) |
 
@@ -92,10 +95,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Verification & Testing
 ```bash
-# Run Vitest test suite (186 unit tests across 18 test files)
+# Run Vitest test suite (203 unit tests across 19 test files)
 npx vitest run
 
-# Run Next.js production build (14 static pages generated)
+# Run Next.js production build (15 static pages generated)
 yarn build
 
 # Run ESLint linting

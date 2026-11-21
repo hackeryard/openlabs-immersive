@@ -136,12 +136,12 @@ export function LobbyCutsceneCamera() {
 
       targetPos.set(
         0,
-        THREE.MathUtils.lerp(2.2, 1.65, ease),
+        THREE.MathUtils.lerp(2.2, 1.80, ease),
         THREE.MathUtils.lerp(4.2, 3.2, ease)
       );
       targetLookAt.set(
         0,
-        1.65,
+        1.80,
         THREE.MathUtils.lerp(0, -10.0, ease)
       );
       rollAngle = 0;

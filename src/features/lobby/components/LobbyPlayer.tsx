@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { useKeyboardInput } from "@/features/player/hooks/useKeyboardInput";
 import { useLobbyStore } from "../store/useLobbyStore";
 import { DepartmentGate, ExperimentDoor, LobbyDoor } from "../types";
+import { HeldItemView } from "@/features/interaction/components/HeldItemView";
 
 interface LobbyPlayerProps {
   initialPosition?: [number, number, number];
@@ -164,9 +165,9 @@ export function LobbyPlayer({
     camera.rotation.x = pitchRef.current;
     camera.rotation.z = 0;
 
-    // 2. Sync Camera position to physics body (eye level at realistic 1.65m height)
+    // 2. Sync Camera position to physics body (eye level at realistic 1.80m height)
     const pos = rigidBodyRef.current.translation();
-    camera.position.set(pos.x, pos.y + 1.65, pos.z);
+    camera.position.set(pos.x, pos.y + 1.80, pos.z);
 
     // Update coordinates in store periodically
     const now = performance.now();
@@ -297,16 +298,19 @@ export function LobbyPlayer({
   });
 
   return (
-    <RigidBody
-      ref={rigidBodyRef}
-      colliders={false}
-      mass={75}
-      type="dynamic"
-      position={initialPosition}
-      enabledRotations={[false, false, false]}
-      linearDamping={0.8}
-    >
-      <CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]} />
-    </RigidBody>
+    <>
+      <RigidBody
+        ref={rigidBodyRef}
+        colliders={false}
+        mass={75}
+        type="dynamic"
+        position={initialPosition}
+        enabledRotations={[false, false, false]}
+        linearDamping={0.8}
+      >
+        <CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]} />
+      </RigidBody>
+      <HeldItemView />
+    </>
   );
 }

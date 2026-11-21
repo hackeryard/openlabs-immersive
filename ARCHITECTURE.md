@@ -54,7 +54,7 @@ graph TD
 - **Responsibilities:** Renders 3D geometry, PBR materials, custom liquid shaders, procedural particle sparks, lighting, and HUD overlays.
 - **Strict Isolation:** Visual components **never** perform scientific calculations or physics equations inside `useFrame` render loops.
 - **Lighting Invariant:** All environments employ high-CRI luminaire illumination with `ambientLight` intensity $\ge 1.35$ and balanced directional luminaires to guarantee clear visibility without dark room artifacts.
-- **Physics Collider & Eye Level Standard:** All first-person avatars utilize `@react-three/rapier` capsule colliders `<CapsuleCollider args={[0.55, 0.32]} position={[0, 0.87, 0]}>` with eye camera anchored at `pos.y + 1.65` ($1.65\text{ m}$). This grounds the capsule baseline precisely at $y=0$ (standing height $1.74\text{ m}$), places standard $0.90\text{ m}$ laboratory workbenches at natural waist height, and prevents characters from walking under tables.
+- **Physics Collider & Eye Level Standard:** All first-person avatars utilize `@react-three/rapier` capsule colliders `<CapsuleCollider args={[0.60, 0.35]} position={[0, 0.95, 0]}>` with eye camera anchored at `pos.y + 1.80` ($1.80\text{ m}$). This grounds the capsule baseline precisely at $y=0$ (standing height $1.90\text{ m}$), places standard $0.90\text{ m}$ laboratory workbenches at natural waist height ($0.90\text{ m}$ below eyes), and prevents characters from walking under tables or feeling small.
 
 ### 2. Interaction & Navigation Layer (`features/interaction`, `features/*-lobby`)
 - **Raycasting:** Camera-centered raycasting identifies interactive apparatus, glassware, kiosks, and dials up to $2.5\text{ m}$ away.
@@ -101,6 +101,29 @@ Every laboratory station is powered by a standalone, pure TypeScript scientific 
      $$\delta = \frac{0.61 \lambda}{NA}$$
    - Evaluates Rayleigh depth of field and focal blur factor $\Delta z = |z_{stage} - z_{focus}|$.
    - Simulates refractive index matching with immersion oil ($n=1.515$) eliminating spherical aberration at $100\times$ magnification.
+8. **Universal Chemical Reaction Engine & Kinetics (`ReactionEvaluator.ts`):**
+   - Full 118-element periodic matrix with complete atomic properties ($Z = 1\text{ to }118$).
+   - Stoichiometric reaction evaluation across neutralizations, single/double displacements, redox combinations, and gas-evolving reactions.
+   - Continuous thermodynamics simulation: Bunsen burner convective heat transfer, Newton cooling, dynamic $\text{pH}$ calculation, and real-time solution coloration.
+
+---
+
+## First-Person Hands & Physical 3D Laboratory Interaction
+
+### Animated 3D Hands & Arms Viewmodel (`PlayerHandsAndHeldItemView.tsx`)
+- Procedural 3D first-person arms and hands with white laboratory coat sleeves (`#f8fafc`), cuff hems (`#cbd5e1`), cyan medical nitrile safety gloves (`#0284c7`), palms, and articulated fingers.
+- **Natural Idle Sway & Breathing Bob:** Sub-millimeter harmonic head bobbing and arm sway synchronized to runtime elapsed time.
+- **Target Reaching Gesture:** Forward arm extension triggered when looking at an interactable object within reach ($< 2.5\text{ m}$).
+- **Physical Pouring Stream Animation:** Smooth roll ($-65^\circ$) and pitch ($20^\circ$) container tilt when pouring, complete with tapered liquid stream cylinder, falling droplets, and point light illumination.
+- **12 Held Apparatus Models:** Amber chemical bottles, clear solution bottles, element specimen jars, beakers, conical flasks, graduated cylinders, squeeze wash bottles, dropper bottles, test tubes, spatulas, stirring rods, and watch glasses.
+- **Platform-Wide Consistency:** Mounted identically across all 9 player controllers (Lab 101, Lab 102, Lab 103, Lab 104, Lab 201, Lab 202, Lab 203, Lab 301, and Grand Atrium).
+
+### Physical Shelf & Bench Interaction System
+- **Physical 3D Shelf Items (`physicalLabItems.ts`):** 35+ physical items stationed in 3D space across East shelves (acids, bases, soluble salts, solvents), West shelves (alkali metals, transition metals, nonmetals, precious elements), and central workbench (beakers, flasks, cylinders, wash bottle, spatula).
+- **`[E]` Raycast Pickup:** Direct world-to-hand item pickup into first-person hands viewmodel.
+- **`[Left Click]` / `[P]` Pouring:** Smooth physical pouring into the reaction beaker with real-time chemical reaction calculation.
+- **`[G]` / `[Q]` Surface Placement & Dropping:** Places items onto targeted bench or shelf surfaces in front of the avatar.
+- **118-Element Wall Synthesizer Console:** North wall terminal allowing students to dynamically synthesize any of the 118 periodic elements into physical labeled specimen jars onto the workbench.
 
 ---
 
